@@ -59,7 +59,32 @@ def noise_seed(base, seed):
     return seed if seed <= SHARED_UP_TO else [seed, zlib.crc32(base.encode())]
 
 
-def draw(base, seed):
+GM_TAU_S = 30.0
+MODELS = ("white", "gm", "ramp", "t3")
+
+
+def position_noise(model, rng, axis, t, t0, t1):
+    """Added position error (n fixes x 3) of one noise section; every model has white's per-axis std `axis`
+    (ramp: RMS over the section)."""
+    n = len(t)
+    if model == "white":
+        return rng.normal(0.0, 1.0, (n, 3)) * axis
+    if model == "t3":                                  # Student-t nu=3 has std sqrt(3)
+        return rng.standard_t(3, (n, 3)) / np.sqrt(3.0) * axis
+    if model == "gm":                                  # 1st-order Gauss-Markov per axis, started stationary
+        w = rng.normal(0.0, 1.0, (n, 3))
+        x = np.empty_like(w)
+        x[:1] = w[:1]
+        for k in range(1, n):
+            phi = np.exp(-(t[k] - t[k - 1]) / GM_TAU_S)
+            x[k] = phi * x[k - 1] + np.sqrt(1.0 - phi ** 2) * w[k]
+        return x * axis
+    ang = rng.uniform(0.0, 2.0 * np.pi)                # ramp: slow bias, linear 0 -> sqrt(3) sigma_h
+    dirn = np.array([np.cos(ang), np.sin(ang), rng.choice([-1.0, 1.0])])
+    return (np.sqrt(3.0) * (t - t0) / (t1 - t0))[:, None] * dirn * axis * np.sqrt(2.0)   # axis*sqrt2 = sigma_h x [1,1,1.5]
+
+
+def draw(base, seed, model="white"):
     """The degraded GPS of `base` for `seed` and its section record (the algorithm of [1])."""
     data = ekf.load_data(base, processed_dir=PROCESSED_DIR)
     t, p = data["t_true"], data["p_true"][:, :2]
@@ -91,7 +116,7 @@ def draw(base, seed):
         raw = err(inside)
         if sec["kind"] == "noise":
             axis = sec["sigma_h_m"] / np.sqrt(2) * np.array([1.0, 1.0, 1.5])
-            gps.loc[inside, ["e", "n", "u"]] += rng.normal(0.0, 1.0, (inside.sum(), 3)) * axis
+            gps.loc[inside, ["e", "n", "u"]] += position_noise(model, rng, axis, gps["t"].to_numpy()[inside], t0, t1)
             if has_vel:
                 gps.loc[inside, ["ve", "vn", "vu"]] += rng.normal(0.0, 0.1 * sec["sigma_h_m"], (inside.sum(), 3))
             degraded = err(inside)
@@ -100,21 +125,25 @@ def draw(base, seed):
             degraded = float("nan")
         out.append({**sec, "t_start_s": t0, "t_end_s": t1, "duration_s": t1 - t0, "start_m": float(s0),
                     "length_m": float(s1 - s0), "n_fixes": int(inside.sum()), "raw_gps_rmse_h_m": raw,
-                    "degraded_gps_rmse_h_m": degraded})
+                    "degraded_gps_rmse_h_m": degraded,
+                    **({"model": model} if model != "white" and sec["kind"] == "noise" else {})})
     return gps[keep], out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seeds", type=int, nargs="+", default=list(C.SEEDS))
+    ap.add_argument("--noise", choices=MODELS, default="white", help="GPS error model of the noise sections; "
+                    "non-white draws go to <base>_<model>_s<seed>")
     ap.add_argument("--drives", nargs="+", default=list(C.DATASETS))
     a = ap.parse_args()
     for drive in a.drives:
         base = base_of(drive)
         ref = PROCESSED_DIR / f"{base}_outages_s0"
         seeds = list(a.seeds)
+        tag = "outages" if a.noise == "white" else a.noise
         if base in TIMED:                              # no drive of [1]: seed 0 (the development draw) too
-            seeds = sorted({0, *seeds})
+            seeds = sorted({0, *seeds} if a.noise == "white" else seeds)
             meta0 = {**json.loads((PROCESSED_DIR / base / "meta.json").read_text()), **TIMED[base],
                      "derived_from": base,
                      "gps_sections": {"duration_s": SECTION_S, "note": "sections by duration, not 76.2 m of "
@@ -126,11 +155,11 @@ def main():
                 raise SystemExit(f"{base}: seed 0 does not reproduce {ref}; not writing other draws")
             meta0 = json.loads((ref / "meta.json").read_text())
         for seed in seeds:
-            gps, sections = draw(base, seed)
-            new = PROCESSED_DIR / f"{base}_outages_s{seed}"
+            gps, sections = draw(base, seed, a.noise)
+            new = PROCESSED_DIR / f"{base}_{tag}_s{seed}"
             new.mkdir(parents=True, exist_ok=True)
             gps.to_csv(new / "gps.csv", index=False)
-            meta = {**meta0, "id": f"{base}_outages_s{seed}", "gps_samples": int(len(gps)),
+            meta = {**meta0, "id": f"{base}_{tag}_s{seed}", "gps_samples": int(len(gps)),
                     "gps_sections": {**meta0["gps_sections"], "seed": seed, "noise_seed": noise_seed(base, seed),
                                      "sections": sections}}
             (new / "meta.json").write_text(json.dumps(meta, indent=2))

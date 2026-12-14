@@ -26,10 +26,12 @@ import LLM_config
 from . import config as C
 
 
-def out_root(smoke=False, init_mode=False, onestep=False, narrow_q=False, delta=False, no_slow=False):
+def out_root(smoke=False, init_mode=False, onestep=False, narrow_q=False, delta=False, no_slow=False,
+             noise="white"):
     """results[_smoke]/<scenario>/ as in paper 1: main, or the ablation's name (several joined by _)."""
     name = "_".join(k for k, on in (("initmode", init_mode), ("delta", delta), ("noslow", no_slow),
                                     ("onestep", onestep), ("narrowq", narrow_q)) if on) or "main"
+    name += "" if noise == "white" else "_" + noise
     return C.ROOT / ("results_smoke" if smoke else "results") / name
 
 
@@ -40,7 +42,7 @@ def run_parallel(a, root, drives, log):
     drives that failed twice."""
     from .runs import slug as _slug
     args = ["--seeds", *map(str, a.seeds), "--builders", *a.builders, "--jobs", "1", "--child",
-            "--llm-url", a.llm_url, "--llm-model", a.llm_model, "--device", a.device]
+            "--llm-url", a.llm_url, "--llm-model", a.llm_model, "--device", a.device, "--noise", a.noise]
     for flag in ("smoke", "init_mode", "delta_score", "no_slow", "onestep", "narrow_q"):
         if getattr(a, flag):
             args.append("--" + flag.replace("_", "-"))
@@ -93,6 +95,8 @@ def main(argv=None):
                     help="ablation: no slow loop (the best innovation score wins, no long-coast re-rank)")
     ap.add_argument("--onestep", action="store_true", help="ablation: score without simulated GPS dropouts")
     ap.add_argument("--narrow-q", action="store_true", help="ablation: Q searched over THETA0 +- 1 decade (not +- 3)")
+    ap.add_argument("--noise", choices=("white", "gm", "ramp", "t3"), default=C.NOISE_MODEL,
+                    help="GPS error model of the noise sections -> results/main_<model>/ (draws: make_noisy_gps.py --noise)")
     ap.add_argument("--force", action="store_true", help="rerun (seed, dataset) pairs that are already done")
     ap.add_argument("--no-seed-batch", action="store_true",
                     help="no lockstep: each draw's searches run alone, one drive at a time (paper 1's --no-seed-batch)")
@@ -109,6 +113,7 @@ def main(argv=None):
             ap.error(f"unknown builder {b}")
     LLM_config.URL, LLM_config.MODEL = a.llm_url, a.llm_model
     C.INIT_MODE = a.init_mode
+    C.NOISE_MODEL = a.noise
     if a.no_seed_batch:
         C.BATCH_BUILD, a.jobs = False, 1
     C.SCORE_KIND = "delta" if a.delta_score else "innovation"
@@ -123,7 +128,7 @@ def main(argv=None):
     if os.environ.get("QRLIB_THREADS"):                # a child: it runs drives, so torch is loaded anyway
         import torch
         torch.set_num_threads(int(os.environ["QRLIB_THREADS"]))
-    root = out_root(a.smoke, a.init_mode, a.onestep, a.narrow_q, a.delta_score, a.no_slow)
+    root = out_root(a.smoke, a.init_mode, a.onestep, a.narrow_q, a.delta_score, a.no_slow, a.noise)
     root.mkdir(parents=True, exist_ok=True)
     # a child's output already goes to its run_<drive>.log
     logf = open(os.devnull if a.child else root / "run.log", "a", encoding="utf-8")

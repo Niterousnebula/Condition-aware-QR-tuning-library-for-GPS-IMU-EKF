@@ -1,0 +1,158 @@
+{
+  "id": "rig/carA_ramp_s23",
+  "label": "Own rig carA, 2026-12-05 12:21 UTC (IMU 100 Hz, GNSS 0.5 Hz, truth: OSM road centre line)",
+  "source_folder": "raw_data/rig/carA",
+  "recording_started_utc": "2026-12-05T12:21:02.785Z",
+  "recording_stopped_utc": "2026-12-05T12:30:14.908Z",
+  "time_base": "GPS time (UTC seconds of day before the rebase to the first IMU sample); the IMU's board clock is mapped onto it (gnss_fix_time)",
+  "imu_rows_raw": 55297,
+  "imu_frame": "as logged; static az = +g, so z points up",
+  "imu_magnetometer": "none (mx, my, mz are NaN in the raw file; not carried)",
+  "imu_peaks": {
+    "max_abs_accel_ms2": [
+      35.49,
+      10.08,
+      38.13
+    ],
+    "max_abs_gyro_dps": [
+      124.9,
+      146.5,
+      168.7
+    ],
+    "samples_over_30ms2": 2
+  },
+  "imu_temperature_c": [
+    13.52,
+    17.94
+  ],
+  "gnss": "GGA position + RMC speed/course, one fix every 2 s; vu is NaN; hdop and sats kept",
+  "gnss_fixes_raw": 276,
+  "gnss_fixes_dropped": 1,
+  "gnss_fix_time": {
+    "method": "fixes at their GPS UTC; board clock shifted onto it by the fastest 5 % of the GGA arrival delays (the board clock agrees with the laptop's within about 10 ppm, so no rate correction)",
+    "delay_first_minute_min_s": -0.009999249996326398,
+    "delay_last_minute_min_s": 0.14000074999785284,
+    "delay_std_s": 0.09095299638816529
+  },
+  "gps_origin_lat_lon_alt": [
+    28.583901,
+    77.3065375,
+    152.5
+  ],
+  "gps_origin_method": "first fix (the car is already moving)",
+  "gt_source": "centre line of the OpenStreetMap road followed (data_pipeline/osm_truth.py), interpolated at 10 Hz: position across the road from the map, along the road from the GPS fixes and the Doppler speed; u is the GPS altitude smoothed over 10 s, not a truth",
+  "gt_osm_matching": {
+    "osm_ways_in_box": 1071,
+    "osm_bbox_s_w_n_e": [
+      28.578450866475027,
+      77.26480762769414,
+      28.604300133524976,
+      77.31090817230586
+    ],
+    "matched_ways": 27,
+    "off_network_jumps": 0,
+    "path_length_m": 6732.400340971597,
+    "doppler_distance_m": 6714.54,
+    "gps_vs_truth_rmse_h_m": 6.556800994136659,
+    "gps_vs_truth_max_h_m": 26.983433212097555,
+    "fix_to_road_rmse_m": 6.485851872580228,
+    "along_track_correction_rms_m": 0.9951373119967616
+  },
+  "osm_attribution": "Road data (c) OpenStreetMap contributors, ODbL",
+  "t0_source_s": 44473.92756875,
+  "imu_samples": 54295,
+  "imu_dropped_invalid": 0,
+  "imu_dropped_outside_kept_segment": 0,
+  "imu_duration_s": 542.0034050000031,
+  "imu_rate_hz": 100.17028952944176,
+  "imu_max_gap_s": 0.009998000001360197,
+  "units": {
+    "time": "s",
+    "accel": "m/s^2",
+    "gyro": "rad/s",
+    "position": "m (ENU)",
+    "velocity": "m/s (ENU)"
+  },
+  "frames": "IMU in the sensor/body frame as logged; GPS and GT in ENU",
+  "gps_samples": 256,
+  "gps_dropped": 0,
+  "gps_start_s": 0.0724312500024098,
+  "gps_end_s": 540.0724312500024,
+  "gt_samples": 5401,
+  "gt_dropped": 0,
+  "gt_start_s": 0.07243124988599448,
+  "gt_end_s": 540.072431242028,
+  "start_specific_force_ms2": 9.299846353710807,
+  "ekf_ready": {
+    "ready": true,
+    "reasons": [],
+    "gps_channels": [
+      "e",
+      "n",
+      "u",
+      "ve",
+      "vn"
+    ]
+  },
+  "start_trim": {
+    "cut_s": 10.0,
+    "note": "the first 10 s removed (the car was already moving and turned at 17 deg/s in its first 5 s; 10-18 s is straight at a steady ~7.8 m/s); times rebased to the first kept IMU sample, ENU origin unchanged; originals in untrimmed/"
+  },
+  "platform": "ground_vehicle",
+  "nhc": false,
+  "zupt": false,
+  "max_speed_ms": 30.0,
+  "static_start_from": "rig/carC",
+  "derived_from": "rig/carA",
+  "gps_sections": {
+    "duration_s": 50.0,
+    "note": "sections by duration, not 76.2 m of travel (make_noisy_gps.py TIMED)",
+    "seed": 23,
+    "noise_seed": [
+      23,
+      3209516045
+    ],
+    "sections": [
+      {
+        "kind": "noise",
+        "sigma_h_m": 5.0,
+        "at": 0.25,
+        "t_start_s": 159.12762048301678,
+        "t_end_s": 230.58371125210473,
+        "duration_s": 71.45609076908795,
+        "start_m": 1361.563789028237,
+        "length_m": 618.892631387524,
+        "n_fixes": 36,
+        "raw_gps_rmse_h_m": 6.977678388026984,
+        "degraded_gps_rmse_h_m": 6.541394324709357,
+        "model": "ramp"
+      },
+      {
+        "kind": "noise",
+        "sigma_h_m": 15.0,
+        "at": 0.5,
+        "t_start_s": 314.7367295954335,
+        "t_end_s": 357.56076848715844,
+        "duration_s": 42.82403889172497,
+        "start_m": 3032.5738937502356,
+        "length_m": 618.892631387524,
+        "n_fixes": 21,
+        "raw_gps_rmse_h_m": 3.2085094704110837,
+        "degraded_gps_rmse_h_m": 16.39217554507853,
+        "model": "ramp"
+      },
+      {
+        "kind": "outage",
+        "at": 0.75,
+        "t_start_s": 415.31385770294344,
+        "t_end_s": 445.93514160641234,
+        "duration_s": 30.621283903468907,
+        "start_m": 4703.583998472235,
+        "length_m": 618.8926313875245,
+        "n_fixes": 15,
+        "raw_gps_rmse_h_m": 15.748513460375047,
+        "degraded_gps_rmse_h_m": NaN
+      }
+    ]
+  }
+}
