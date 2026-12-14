@@ -17,7 +17,7 @@ The best Q and R change with conditions. Clean GPS needs a small R. Noisy GPS ne
 
 Adaptive filters close part of the first gap. They re-estimate R (or Q) from the innovations, the gaps between fixes and predictions, as they run [2, 3, 4]. They keep no memory between conditions. A condition that returns is learned again from scratch, and the estimate follows each change with a lag. Context-aware filters close part of the second gap. They classify the GPS condition and change the filter's rules [5, 6]. Their settings are set by hand or learned from labeled data. Their detectors read receiver indicators that not every receiver reports.
 
-This paper follows our earlier study [1]. It keeps the filter of [1] and extends its tuning to changing GPS conditions. It also removes the need for a reference trajectory. We combine the two ideas and need no ground truth. We ask three questions:
+This paper follows our earlier study [1]. It keeps the filter of [1] and extends its tuning to changing GPS conditions. It also removes the need for a reference trajectory. We combine the two ideas and need no ground truth, except in the ground-truth-tuned variant (`--truth`, Section 4.4), which serves as a reference. We ask three questions:
 
 - **RQ1.** Does a GPS-only library of Q/R settings lower the error under degraded GPS, compared with the default filter and with one tuned setting for the whole drive? The library is switched by a GPS-only condition detector and extended while driving. The degraded GPS here is an unseen 15 m noise level and a complete outage.
 - **RQ2.** At the same number of filter runs, does the choice of tuner matter? We compare an LLM, which reads what each parameter means, with GWO and BO, which treat the parameters as plain numbers.
@@ -35,7 +35,7 @@ Our contributions:
 
 **Offline tuning against a cost.** Search methods tune Q and R offline, against the error to a reference trajectory. Our earlier study [1] compared a genetic algorithm, particle swarm optimization, differential evolution and GWO [7] on the same 16-state filter. GWO was the strongest of the four. Bayesian optimization (BO) tunes a filter against the normalized estimation error squared (NEES), which needs the true state. It can also tune against the normalized innovation squared (NIS), which does not [8, 9]. Abbeel et al. learn the covariances by gradient methods, from data that include the true state [10]. A patent by Goodall and El-Sheimy tunes a GPS-IMU filter by reinforcement learning. It scores the filter by its drift during simulated GPS outages, against a reference solution [11]. Each of these returns one setting for the whole drive. Most need a reference trajectory.
 
-**Noise covariance estimation and adaptive filters.** Mehra estimated Q and R from the correlation of the innovations [2, 12]. Autocovariance least squares made the estimate better posed [13]. Duník et al. surveyed and compared the family [14]. Sage-Husa filters [3] and innovation-based adaptive estimation for GPS-IMU filters [4] re-estimate R as the filter runs, from a moving window or a fading memory. These methods need no ground truth, as ours does. They adapt a few terms of R (or Q). Our method searches a full setting against a score. We do not benchmark them here (Section 7).
+**Noise covariance estimation and adaptive filters.** Mehra estimated Q and R from the correlation of the innovations [2, 12]. Autocovariance least squares made the estimate better posed [13]. Duník et al. surveyed and compared the family [14]. Sage-Husa filters [3] and innovation-based adaptive estimation for GPS-IMU filters [4] re-estimate R as the filter runs, from a moving window or a fading memory. These methods need no ground truth, as ours does. They adapt a few terms of R (or Q). Our method searches a full setting against a score. We implemented a Sage-Husa baseline (Section 4.4). Its results are pending a full run.
 
 **Multiple-model and context-aware filters.** The interacting multiple model filter runs a fixed bank of models and mixes them by their likelihoods [15]. Its models are set by hand. Other context-aware GPS-IMU filters read receiver indicators. Zhang and Hsu sort each epoch (each time step) into one of four GPS quality classes. They use a random forest on the receiver's accuracy estimates and satellite count. The forest is trained on labels from the error against ground truth, and R is set per class [5]. Wang et al. scale R by position dilution of precision (PDOP, a measure of satellite geometry), satellite count and a quality factor. They bridge outages with a neural network that predicts the GPS position increments [6]. Filters that gate or down-weight a fix whose innovation is too large [16, 17] test it against the filter's own prediction. That prediction is itself wrong when the filter is mis-tuned.
 
@@ -69,7 +69,7 @@ Each fix $z_k$ updates the filter in Joseph form, which keeps the covariance sym
 $$K = P^-H^\top (HP^-H^\top + R)^{-1},\qquad x^+ = x^- + K(z_k - Hx^-),\qquad
 P^+ = (I-KH)P^-(I-KH)^\top + KRK^\top .$$
 
-On the i2Nav-Robot drives, the filter also applies the vehicle's motion model. The model assumes no sideways or vertical velocity in the vehicle frame. It also sets zero velocity while an IMU-only detector says the vehicle stands still. On the rig, these are switched off, because the IMU's mounting is not known well enough. In the systems, in their searches and in the controls, a fix is fused only if it lies within $v_{max}\,\Delta t + 25$ m of the last accepted fix (the distance gate). The default EKF has no gate and fuses every fix, as THETA0 did in [1]. The motion model is part of the filter for every method. The filter (`qrlib/aekf.py`) runs many settings in parallel (batched PyTorch, double precision). It matches the reference implementation of [1] to $1.4\times10^{-14}$ m.
+On the i2Nav-Robot drives, the filter also applies the vehicle's motion model. The model assumes no sideways or vertical velocity in the vehicle frame. It also sets zero velocity while an IMU-only detector says the vehicle stands still. On the rig, these are switched off, because the IMU's mounting is not known well enough. In the systems, in their searches and in the controls, a fix is fused only if it lies within $v_{max}\,\Delta t + 25$ m of the last accepted fix (the distance gate). The default EKF has no gate and fuses every fix, as THETA0 did in [1]. The motion model is part of the filter for every method. The filter (`qrlib/aekf.py`) runs many settings in parallel (batched PyTorch, double precision). When it was written, it matched the reference implementation of [1] to $1.4\times10^{-14}$ m. That reference (a filterpy EKF) is no longer in the repository.
 
 ### 3.2 The GPS-only score
 
@@ -81,7 +81,7 @@ If the GPS error $n_k$ in $z_k = p_k + n_k$ is white, it is independent of the p
 $\mathbb{E}\lVert z_k - \hat p_{k|k-1}\rVert^2 = \mathbb{E}\lVert p_k - \hat p_{k|k-1}\rVert^2 +
 \mathbb{E}\lVert n_k\rVert^2$: the score is the true prediction error plus a constant that is the same for
 every candidate, and it ranks candidates as their true error would. Real GPS error is correlated in time,
-which weakens this argument. Section 4.3 explains why we test white noise only. To make the score sensitive to Q, we hide
+which weakens this argument. Section 4.3 describes the noise models. Only white noise is reported. To make the score sensitive to Q, we hide
 the fixes from 5 to 10 s into every 15 s. The first fix after each gap then measures a 5 s coast on the IMU. Only
 the entries that must coast are scored this way: the nominal entry (in force when an outage begins), the recovery
 entry that follows it, and the one-setting entry. A noisy-GPS entry is scored on every fix, since its job is the noise.
@@ -231,7 +231,18 @@ The design was frozen on 2026-12-13. The reported results use draws 21–25. The
 
 ### 4.3 Added noise
 
-The noise sections add white Gaussian noise to the real fixes, as [1] did. Each draw is therefore a new realization of the experiment of [1], and draw 0 reproduces it exactly. White noise is the case most favorable to a GPS-only score (Section 3.2). This paper does not test correlated GPS error. It is left to future work (Section 7). In one trial, with half the added noise power, a first-order Gauss-Markov error (30 s correlation time) gave the tuned systems a higher error than the default EKF in the 15 m section. Raising R does not average out an error that drifts. And the IMU drifts once GPS is trusted less.
+The noise sections add noise to the real fixes. The main run uses white Gaussian noise, as [1] did. Each draw is therefore a new realization of the experiment of [1], and draw 0 reproduces it exactly. White noise is the case most favorable to a GPS-only score (Section 3.2). In one early trial, with half the added noise power, a first-order Gauss-Markov error (30 s correlation time) gave the tuned systems a higher error than the default EKF in the 15 m section. Raising R does not average out an error that drifts. And the IMU drifts once GPS is trusted less.
+
+We therefore implemented three more error models (`make_noisy_gps.py --noise`). Each replaces the white noise of the 5 m and 15 m sections. It is not added on top. Each has the section's noise level: $\sigma_h$ is the horizontal standard deviation of the section (5 m or 15 m), split over the two axes, and the vertical standard deviation is 1.5 times the per-axis horizontal one. Gauss-Markov and Student-t errors have the same per-axis standard deviation as the white noise. The ramp has the same root-mean-square value as the white noise over the section: $\sigma_h$ over both horizontal axes together, and the vertical standard deviation over the vertical axis. Each model tests a different weakness:
+
+| Model | `--noise` | Error | Why |
+|---|---|---|---|
+| White | `white` | Independent Gaussian error at every fix (the default, as in [1]) | The case of [1] |
+| Gauss-Markov | `gm` | First-order Gauss-Markov error per axis, 30 s correlation time | Correlated drift, which raising R does not average out |
+| Ramp | `ramp` | A slow bias that grows linearly from 0 to $\sqrt{3}$ times the section's noise level over the section, in a random horizontal direction. The height drifts the same way, to $\sqrt{3}$ times the vertical standard deviation, up or down at random | A slow bias that the detector cannot see as jitter |
+| Student-t | `t3` | Heavy-tailed error: Student-t with 3 degrees of freedom | Heavy tails: occasional large outliers |
+
+Each model has draws 21–25 of every drive, for example in `processed_data/rig/carC_gm_s21/`. `python main.py` does not run the noise models. They need the separate commands of Appendix A. `python -m qrlib --noise <model>` runs the experiment on a model's draws and writes `results/main_<model>/`. Its tables come from `python -m qrlib.report --root results/main_<model>`. The implementation is done. Results are pending a full run, so this paper reports none.
 
 ### 4.4 Methods
 
@@ -242,12 +253,17 @@ The noise sections add white Gaussian noise to the real fixes, as [1] did. Each 
 | GWO system | The full system (library, plausibility filter, slow loop, online update), GWO as the tuner |
 | BO system | The full system, BO as the tuner |
 | LLM system | The full system, the LLM as the tuner |
+| Sage-Husa (adaptive R) | The classical adaptive-R baseline [3] (below) |
 
 Three controls isolate parts of the gain. **GWO, one Q/R** and **BO, one Q/R** use the tuner as in [1], with one setting for the whole drive. They use the same GPS-only fast score, and they have no library, slow loop or online update. **Detector R, no tuning** uses THETA0 with only the instant R from the detector's noise estimate. It shows what the detector gives alone, with no search.
 
+**Sage-Husa baseline.** This is the default EKF (THETA0 for Q, no gates) with R adapted online. After each fused fix, R becomes $(1-d)\,R + d\,\mathrm{diag}(y y^\top - H P^- H^\top)$, with $d = (1-b)/(1-b^{k+1})$, forgetting factor $b = 0.98$, $y$ the innovation and $k$ the fixes fused so far. It does this for every measured GPS channel (on the rig, the velocity channels too). R is floored at $10^{-2}$ times the THETA0 value. The estimate is carried across the split between the training and test parts. It uses no ground truth and no search. It differs from Detector R: Sage-Husa updates R at every fused fix as a fading-memory estimate from the innovations, and Detector R takes a median noise estimate from the geometry of the fixes. Sage-Husa is a row of the methods of every run, and it appears in the controls table (code in `qrlib/evaluate.py`, check in `tests/test_sage_husa.py`). Its results are pending a full run.
+
+**Ground-truth-tuned variant.** `python -m qrlib --truth` runs the same systems with every score replaced by the position error against the ground truth: the fast score, the slow score and the online update. It is not deployable, since it reads the truth. It shows how much error GPS-only tuning gives up against tuning with the truth. Results go to `results/main_truth/`. `python main.py` runs it as step 2, after the main run (GWO, BO and the LLM) and before the ablations. To run it alone, use the commands of Appendix A. The report writes `tables/truth.md`. It compares GPS-only and truth tuning on the same drives and budgets: the 15 cells (drive x section) per tuner, each tuned both ways. Draws are paired: a draw counts only if both runs finished it. Results are pending a full run.
+
 ### 4.5 Metrics and statistics
 
-We measure horizontal root-mean-square error (RMSE) against the ground truth on the test part. We report it in four parts: the 15 m section; the outage, up to the first fix after it; the 30 s from that fix (recovery); and nominal GPS, which is the rest of the test part. The ground truth is read for these metrics only.
+We measure horizontal root-mean-square error (RMSE) against the ground truth on the test part. We report it in four parts: the 15 m section; the outage, up to the first fix after it; the 30 s from that fix (recovery); and nominal GPS, which is the rest of the test part. The ground truth is read for these metrics only, except in the ground-truth-tuned variant (`--truth`), which also reads it to tune.
 
 The five noise draws add new noise to the same trajectory. So they are not independent tests of the method. For each drive and comparison, we report the RMSE reduction as the geometric mean of the RMSE ratio over the draws. The 95 % t-interval over the draws is in `tables/effects.md`. For inference, the drive is the unit. Each drive's mean log ratio over its draws enters a one-sample t-test across the five drives. The primary family was named at the freeze (Section 4.2). It has fifteen tests: each of the three systems against the default EKF, and the LLM system against the GWO and BO systems, at the three GPS sections (5 m, 15 m and outage). The tests are Holm-adjusted, which means the p-values are corrected for the number of tests (`tables/tests.md`). The 5 m section lies in the training part, so its numbers are in-sample. Each system runs over the training part from the drive start, switching its library by the detected condition. The library was tuned on those fixes, never on their truth. The 15 m section and the outage are out-of-sample. With five drives, these tests have little power. We report them with the per-drive effects, split by data set (i2Nav-Robot, rig), and not in place of them.
 
@@ -400,17 +416,17 @@ The first four ablations run inside every main run, on all five draws. The other
 
 The results support the design on the drives and sections tested. The points below define the scope of the evidence and where it leads next.
 
-- **Synthetic degradation.** The noise sections add white noise to real fixes. In one trial, correlated noise was harder for the R adaptation to follow (Section 4.3). Real multipath and blockage in urban canyons have heavier tails, and they depend on the satellites in view. A test on such data, for example UrbanNav [30], would check this.
+- **Synthetic degradation.** The main run adds white noise to real fixes. In one early trial, correlated noise was harder for the R adaptation to follow (Section 4.3). Gauss-Markov, ramp and Student-t models are implemented. Results are pending a full run. Real multipath and blockage in urban canyons have heavier tails, and they depend on the satellites in view. A test on such data, for example UrbanNav [30], would check this.
 - **Rig ground truth.** The rig truth is a road center line, accurate to a few meters across the road. Its along-road part uses the undegraded fixes. It ranks methods under the added noise and the outage, where errors are larger. Meter-level differences on nominal GPS are best judged on the i2Nav-Robot drives, whose truth is the data set's own reference trajectory. The true-condition ablation labels everything outside the sections as nominal. That also assumes the raw rig GPS is clean there. The detector agrees with those labels 82–85 % of the time on the rig and 97–98 % on i2Nav-Robot; part of the rig difference reflects real variation in the raw rig GPS.
 - **Rig motion model.** The rig filter runs without the motion model (Section 3.1). Its outage errors are therefore in the hundreds of metres for every method; they rank the methods, and a motion model (below) is the way to bring them down.
 - **Few drives.** Five drives on two platforms set the power of the drive-level tests. The per-drive effects carry most of the evidence.
-- **No adaptive-filter baseline.** We do not yet compare with Sage-Husa or innovation-based adaptive filters [3, 4]. The Detector R control is the nearest we test: R set from a median-based noise estimate, with no search.
+- **Adaptive-filter baseline.** A Sage-Husa adaptive-R baseline [3] is implemented (Section 4.4). Its results are pending a full run. We do not compare with innovation-based adaptive filters [4]. The Detector R control is the nearest control with results: R set from a median-based noise estimate, with no search.
 - **Hyperparameters.** We set the detector bins, window lengths and budgets on draw 0, using its ground truth, and on the earlier draws of Section 4.2. Draws 21–25 reuse the drives and sections of draw 0 with new noise only. So they guard against tuning to draw 0's noise; new drives would extend that guard to the drives themselves.
 - **Compute.** The LLM's online update takes about 30 s on a laptop GPU. The evaluation charges that time. Real-time use would need a smaller on-vehicle model or a distilled proposer.
 
 **Future scope.** These are the directions for future work:
 
-- **Correlated GPS noise.** Slow Gauss-Markov drift on top of the white noise is the next case to test. In our one try, the R adaptation found it harder to follow. The detector would need to track slow drift as well as jitter.
+- **Correlated and heavy-tailed GPS noise.** Gauss-Markov, ramp and Student-t errors are implemented (Section 4.3). Results are pending a full run. In our one early trial, the R adaptation found Gauss-Markov drift harder to follow. The detector would need to track slow drift as well as jitter.
 - **More noise draws and drives.** Five draws on five drives set the current power of the tests. More draws, new section layouts and new drives would give the tests more power, and would show how far the gains carry.
 - **A motion model for the rig.** A mount fitted from GPS speed and the IMU, with no ground truth, and a non-holonomic constraint active only during GPS gaps, cut the plain filter's outage error by 37–63 % on two of the three cars. The tuned systems gained less from it. Next steps are a measured mount, and tuning the systems with the constraint on.
 - **Choosing Q for outages.** On the rig, the tuners do find Q/R settings that coast well. The GPS-only coast score ranks them with a rank correlation of about 0.1 to 0.7 against the true outage error. The rig's training part holds few clean coasts. A better GPS-only proxy for the outage would close much of this gap.
@@ -428,8 +444,9 @@ Code: this repository. The i2Nav-Robot drives are public [28]. The rig drives an
 ```powershell
 pip install -r requirements.txt
 python make_noisy_gps.py     # noise draws 21-25 of every drive (checks that i2Nav-Robot draw 0 reproduces [1])
+python make_noisy_gps.py --noise gm      # the same draws with Gauss-Markov error (also ramp, t3)
 python main.py --plan          # what is done, what is left, rough time; runs nothing
-python main.py                 # everything: GWO+BO on 5 draws x 5 drives, then the LLM, ablations, tables, figures
+python main.py                 # everything: GWO+BO on 5 draws x 5 drives, then the LLM, then the truth suite, the ablations, the tables and figures
 python main.py --plots-only    # rebuild the tables and figures
 python main.py --smoke         # a short pipeline check (rig car C, GWO and BO, no LLM) -> results_smoke/
 python main.py --no-seed-batch # no lockstep over the draws, one drive at a time (slower, same results)
@@ -442,11 +459,14 @@ python reset.py                # delete the results (lists them, then asks; --sm
 llama-server -m Qwen_Qwen3.5-9B-Q4_K_M.gguf --alias qwen35-9b -c 16384 --port 8070 -np 8 --cache-ram 0
 ```
 
-Each step runs in its own process. If the run is interrupted, it resumes: a finished draw and drive is skipped. An LLM run adds its rows to the folder that the GWO/BO run wrote. A run folder stamped with an older design (`qrlib.config.DESIGN`) counts as unfinished, so results from different designs never mix. A failed step is logged, and the other steps still run. Results go to `results/<scenario>/`, as in [1]: `main`, and one folder per ablation. The log is `results/main/main.log`. The session record is `results/main/main_manifest.json`. Each step can also run on its own. Each drive then runs in its own process and logs to `run_<drive>.log`. Use `--jobs 1` to run one drive at a time:
+Each step runs in its own process. If the run is interrupted, it resumes: a finished draw and drive is skipped. An LLM run adds its rows to the folder that the GWO/BO run wrote. A run folder stamped with an older design (`qrlib.config.DESIGN`) counts as unfinished, so results from different designs never mix. A failed step is logged, and the other steps still run. Results go to `results/<scenario>/`, as in [1]: `main`, `main_truth`, `main_<model>` for a noise model, and one folder per ablation. The log is `results/main/main.log`. The session record is `results/main/main_manifest.json`. Each step can also run on its own. Each drive then runs in its own process and logs to `run_<drive>.log`. Use `--jobs 1` to run one drive at a time:
 
 ```powershell
 python -m qrlib --seeds 21 22 23 24 25 --builders gwo bo      # main run, GWO and BO -> results/main/seed_<s>/<drive>/
 python -m qrlib --seeds 21 22 23 24 25 --builders llm         # main run, the LLM, added to the same folders
+python -m qrlib --truth --seeds 21 22 23 24 25 --builders gwo bo   # truth suite, GWO and BO -> results/main_truth/
+python -m qrlib --truth --seeds 21 22 23 24 25 --builders llm      # truth suite, the LLM, added to the same folders
+python -m qrlib --noise gm --seeds 21 22 23 24 25 --builders gwo bo   # other noise model (gm, ramp, t3) -> results/main_gm/
 python -m qrlib --seeds 21 22 23 --builders llm --init-mode    # ablation -> results/initmode/
 python -m qrlib --seeds 21 22 23 --builders llm --delta-score  # ablation -> results/delta/
 python -m qrlib --seeds 21 22 23 --builders llm --no-slow      # ablation -> results/noslow/
@@ -479,7 +499,7 @@ python LLM.py --seeds 21 --datasets rig/carC_outages_s0      # needs the server 
 | GWO | 8 wolves, $a$ from 1.78 to 0.22, best-so-far leaders |
 | BO | Matérn-5/2 Gaussian process with one length scale per parameter, on the log score, 3 restarts; Latin hypercube, then batches by log expected improvement ($\xi$ = 0.01), Kriging believer; pool 2048 Sobol + about 3000 local |
 | LLM | Qwen3.5-9B Q4_K_M; temperature 0.8 to 0.3, top-p 0.95, ≤ 900 new tokens; JSON schema; round 1 half Latin hypercube; trust region from round 5 of 8 offline, round 3 of 3 online (0.5 decades, halved, ≥ 0.05) |
-| Noise draws | 21–25 reported, 21–23 for the ablations (0 and the earlier draws of Section 4.2 for development); white, as in [1], each drive its own |
+| Noise draws | 21–25 reported, 21–23 for the ablations (0 and the earlier draws of Section 4.2 for development); white, as in [1], each drive its own. `gm`, `ramp` and `t3` draws also exist (Section 4.3) |
 
 **Figures** (`results/main/paper/figures/`, PNG and PDF; captions in `captions.md`):
 
@@ -501,7 +521,7 @@ Shaded bands mark the GPS sections at their exact start and end.
 |---|---|
 | `main.py` | The whole experiment in one resumable command |
 | `reset.py` | Deletes generated results |
-| `make_noisy_gps.py` | The noise draws of the degraded sections |
+| `make_noisy_gps.py` | The noise draws of the degraded sections (`--noise white`, `gm`, `ramp` or `t3`) |
 | `GWO.py`, `GWO_config.py` | The GWO tuner and its settings |
 | `BO.py`, `BO_config.py` | The BO tuner and its settings |
 | `LLM.py`, `LLM_config.py` | The LLM tuner (prompt, trust region) and its llama.cpp server client, and their settings |
@@ -513,9 +533,10 @@ Shaded bands mark the GPS sections at their exact start and end.
 | `qrlib/evaluate.py` | One drive end to end: every method, the online update, metrics, traces |
 | `qrlib/report.py` | Tables, tests and figures |
 | `qrlib/score_check.py` | A standalone design check, outside `main.py`: does the GPS-only score rank settings as the ground truth does? |
-| `ekf/` | The EKF of [1] and data loading |
+| `ekf/` | Data loading (`data.py`), the initial state and quaternion helpers (`filter.py`, `gpu.py`). The filter itself is `qrlib/aekf.py` |
+| `tests/` | Checks: `test_no_truth.py`, `test_sage_husa.py`, `test_truth_score.py` |
 | `processed_data/` | The drives with their degraded GPS sections |
-| `results/<scenario>/` | Runs: `main` and one folder per ablation (`results_smoke/` for `--smoke`) |
+| `results/<scenario>/` | Runs: `main`, `main_truth`, `main_<model>` and one folder per ablation (`results_smoke/` for `--smoke`) |
 | `research/` | Literature map and reference check |
 
 ## References
