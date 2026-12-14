@@ -20,10 +20,9 @@ import subprocess
 import sys
 import time
 
-
 import LLM_config
 
-from . import config as C
+from . import config as C, runs
 
 
 def out_root(smoke=False, init_mode=False, onestep=False, narrow_q=False, delta=False, no_slow=False,
@@ -40,7 +39,6 @@ def run_parallel(a, root, drives, log):
     with an equal share of the CPU threads and its output in run_<drive>.log. A drive whose process fails (a crash)
     runs once more after the others, alone and without --force, so only its unfinished draws run. Returns the
     drives that failed twice."""
-    from .runs import slug as _slug
     args = ["--seeds", *map(str, a.seeds), "--builders", *a.builders, "--jobs", "1", "--child",
             "--llm-url", a.llm_url, "--llm-model", a.llm_model, "--device", a.device, "--noise", a.noise]
     for flag in ("smoke", "init_mode", "delta_score", "no_slow", "onestep", "narrow_q"):
@@ -53,7 +51,7 @@ def run_parallel(a, root, drives, log):
             waiting, retry, n = retry, [], 1
         while waiting and len(running) < n:
             ds, attempt = waiting.pop(0)
-            path = root / f"run_{_slug(ds)}.log"
+            path = root / f"run_{runs.slug(ds)}.log"
             f = open(path, "a", encoding="utf-8")
             env = {**os.environ, "QRLIB_THREADS": str(max(1, (os.cpu_count() or 2) // n))}
             force = ["--force"] if a.force and attempt == 1 else []
@@ -141,7 +139,6 @@ def main(argv=None):
         logf.write(msg + "\n")
         logf.flush()
 
-    from . import runs
     t0 = time.time()
     failed = []
     if a.jobs > 1:
@@ -156,8 +153,8 @@ def main(argv=None):
     for ds in a.datasets:                              # drive by drive: its draws share the batched passes
         todo = []
         for seed in a.seeds:
-            out_dir = root / f"seed_{seed}" / evaluate._slug(ds)
-            if evaluate.is_done(out_dir, a.builders) and not a.force:
+            out_dir = root / f"seed_{seed}" / runs.slug(ds)
+            if runs.is_done(out_dir, a.builders) and not a.force:
                 log(f"=== seed {seed}, {ds}: done already (--force to rerun)")
             else:
                 todo.append(seed)
@@ -172,7 +169,7 @@ def main(argv=None):
             C.SEED = seed
             log(f"=== seed {seed}")
             evaluate.run(ds, a.builders, smoke=a.smoke, device=a.device, log=log,
-                         out_dir=root / f"seed_{seed}" / evaluate._slug(ds), prep=preps.pop(seed, None),
+                         out_dir=root / f"seed_{seed}" / runs.slug(ds), prep=preps.pop(seed, None),
                          prebuilt=built.pop(seed, None))
     if a.child:
         return

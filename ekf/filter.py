@@ -169,7 +169,7 @@ def init_state(data):
     (NaN) starts at 0, so a dataset without GPS velocity assumes a start at rest. Roll and
     pitch come from the mean specific force over the first second; yaw starts at 0 (body x
     pointing east) and is corrected from GPS once the vehicle moves. With GPS velocity that
-    correction is fast. Without it (position only) yaw is only weakly observable, so when
+    correction is fast. Without it (position only) yaw is only weakly observable, so
     the initial yaw is turned to the GNSS course of the first leg
     (initial_heading_correction); if the vehicle never moves far enough, yaw stays at east.
     """

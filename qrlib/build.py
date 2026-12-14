@@ -185,7 +185,7 @@ def build_library(drive, t_dec, labels, stats, proposer_name, states, nominal_si
             continue
         m = in_train & (lab_arr == label)
         info = prompt_info(drive, label, np.nanmedian(sig[m]), nominal_sig, wins,
-                           {k: v for k, v in library.items()})
+                           library)
         seeds = [drive.theta0] + [v["theta"] for v in library.values()]
         log(f"  {proposer_name}: {label}, {len(wins)} window(s)")
         library[label] = search(drive, wins, states, proposer_name, rounds, K, seeds, info, log, batch=batch,
