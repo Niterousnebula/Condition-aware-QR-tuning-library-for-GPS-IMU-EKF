@@ -21,7 +21,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
 from . import config as C, data as D  # noqa: E402
 
@@ -124,10 +123,6 @@ def builders_in(met):
     return [b for b in ("llm", "gwo", "bo") if b in found]
 
 
-def is_smoke(root):
-    return root.parent.name == "results_smoke"
-
-
 def finished_runs(root, seed="*"):
     """(run folder, drive, builders) of every run the tables and figures use: finished under the current design
     (runs.run_json), on a current drive and, except in a smoke run, on a reported draw. The one reader of run
@@ -135,7 +130,7 @@ def finished_runs(root, seed="*"):
     from .runs import run_json
     for run in sorted(root.glob(f"seed_{seed}/*")):
         r = run_json(run)
-        if r is None or (not is_smoke(root) and int(run.parent.name.split("_")[1]) not in C.SEEDS):
+        if r is None or (root.parent.name != "results_smoke" and int(run.parent.name.split("_")[1]) not in C.SEEDS):
             continue
         ds = pd.read_csv(run / "metrics.csv").dataset.iloc[0]
         if ds in C.DATASETS:
@@ -144,16 +139,16 @@ def finished_runs(root, seed="*"):
 
 def ablation_roots(root):
     """The ablation scenarios next to the main one (results[_smoke]/<scenario>/)."""
-    return {k: root.parent / k for k in ("initmode", "delta", "noslow", "onestep", "narrowq")}
+    sfx = next((f"_{m}" for m in C.NOISE_MODELS[1:] if root.name.endswith(f"_{m}")), "")   # white has no suffix
+    return {k: root.parent / (k + sfx) for k in ("initmode", "delta", "noslow", "onestep", "narrowq")}
 
 
 # ------------------------------------------------------------------ tables
 def write_table(df, out, name, title):
     md = f"## {title}\n\n" + df.to_markdown(index=False) + "\n"
     (out / f"{name}.md").write_text(md, encoding="utf-8")
-    cols = "l" * 2 + "r" * (df.shape[1] - 2)
-    tex = df.to_latex(index=False, column_format=cols, escape=True).replace("±", r"$\pm$")
-    (out / f"{name}.tex").write_text(tex.replace("\\toprule", "\\toprule").replace("–", "--"), encoding="utf-8")
+    tex = df.to_latex(index=False, column_format="ll" + "r" * (df.shape[1] - 2), escape=True)
+    (out / f"{name}.tex").write_text(tex.replace("±", r"$\pm$").replace("–", "--"), encoding="utf-8")
     return md
 
 
@@ -175,7 +170,10 @@ PAIRS = ((FULL_GWO, THETA0), (FULL_BO, THETA0), (FULL, THETA0), (FULL, FULL_GWO)
 # the primary family, named before the run (15 tests, Holm): each system against the default EKF, and the LLM
 # against the other tuners, at the three GPS sections
 PRIMARY = PAIRS[:5]
-PRIMARY_METRICS = tuple(BENCH_METRICS)
+
+
+def drives(met):
+    return [x for x in C.DATASETS if x in set(met.dataset)]
 
 
 def pair_name(a, r):
@@ -209,7 +207,7 @@ def table_effects(met):
     t-interval over the draws). The draws re-noise one trajectory, so the interval is over GPS noise and search
     only; the drives are the independent units (table_tests)."""
     out = []
-    for ds in [x for x in C.DATASETS if x in set(met.dataset)]:
+    for ds in drives(met):
         for col, lab in [M5] + METRICS[:4]:
             row = {"Drive": DS.get(ds, ds), "Metric": lab}
             for a, r in PAIRS:
@@ -234,10 +232,10 @@ def table_tests(met):
     """The primary family: the drive is the unit (its mean log ratio over the draws); one-sample t-test of those
     means against 0 across the drives, Holm-adjusted over the family. Also by data set (i2Nav-Robot, rig)."""
     from scipy.stats import ttest_1samp
-    dss = [x for x in C.DATASETS if x in set(met.dataset)]
+    dss = drives(met)
     rows = []
     for a, r in PRIMARY:
-        for col, lab in PRIMARY_METRICS:
+        for col, lab in BENCH_METRICS:
             per = {ds: log_ratio(met, ds, a, r, col) for ds in dss}
             means = np.array([v.mean() for v in per.values() if len(v)])
             if len(means) < 2:
@@ -258,10 +256,10 @@ def table_tests(met):
     return d
 
 
-def table_main(met, builders, rows=None, cols=None):
+def table_main(met, rows=None, cols=None):
     cols = BENCH_METRICS if cols is None else cols
     out = []
-    for ds in [x for x in C.DATASETS if x in set(met.dataset)]:
+    for ds in drives(met):
         d = met[met.dataset == ds]
         for m, name in (BENCH if rows is None else rows):
             r = d[d.method == m]
@@ -338,10 +336,9 @@ def table_llm(root):
             logs += [e for v in on["library"].values() if "online_at_s" in v for e in v.get("llm_log") or []]
         if not logs:
             continue
-        K = C.BUILD_K
         out.append({"dataset": ds, "calls": len(logs), "tokens_in": np.mean([e["tokens_in"] for e in logs]),
                     "tokens_out": np.mean([e["tokens_out"] for e in logs]),
-                    "parsed": sum(e["n_parsed"] for e in logs) / max(1, sum(e.get("n_asked", K) for e in logs)),
+                    "parsed": sum(e["n_parsed"] for e in logs) / max(1, sum(e.get("n_asked", C.BUILD_K) for e in logs)),
                     "seconds": np.mean([e.get("seconds", np.nan) for e in logs]),
                     "total_min": np.nansum([e.get("seconds", np.nan) for e in logs]) / 60})
     if not out:
@@ -398,35 +395,27 @@ def table_detector(root):
             s5 = sections[0]
             row["Onset delay, 5 m (s)"] = f"{onset_delay(zi['t_dec'], zi['labels_detected'], D.noise_label(s5['sigma_h_m']), s5['t_start_s']):.0f}"
         s15 = sections[1]
-        row["Onset delay, 15 m (s)"] = f"{onset_delay(z['t_dec'], z['labels_detected'], D.noise_label(s15['sigma_h_m']), s15['t_start_s']):.0f}"
-        row["Without trigger, 15 m (s)"] = f"{onset_delay(z['t_dec'], z['labels_no_filter'], D.noise_label(s15['sigma_h_m']), s15['t_start_s']):.0f}"
+        for lab, key in (("Onset delay, 15 m (s)", "labels_detected"), ("Without trigger, 15 m (s)", "labels_no_filter")):
+            row[lab] = f"{onset_delay(z['t_dec'], z[key], D.noise_label(s15['sigma_h_m']), s15['t_start_s']):.0f}"
         out.append(row)
     return pd.DataFrame(out)
 
 
 # ------------------------------------------------------------------ figures
-def detector_series(run, ds):
-    _, sections = D.load(D.draw_of(ds, FIG_SEED))
-    z, zi = np.load(run / "traces.npz"), np.load(run / "init_traces.npz")
-    t = np.concatenate([zi["t_dec"], z["t_dec"]])
-    sig = np.concatenate([zi["sigma_h"], z["sigma_h"]])
-    det = np.concatenate([zi["labels_detected"], z["labels_detected"]])
-    tru = np.array(D.oracle(sections, t))
-    return t, sig, det, tru, sections
-
-
 LEVELS = ["nominal", "recovery", "moderate", "heavy", "extreme", "outage"]
 
 
 def fig_detector(root, out):
-    runs = [r for r, _, _ in finished_runs(root, FIG_SEED)]
+    runs = time_runs(root)
     if not runs:
         return
     fig, axes = plt.subplots(2 * len(runs), 1, figsize=(7.0, 2.3 * len(runs)), sharex=False,
                              gridspec_kw={"height_ratios": [1.4, 1] * len(runs)})
-    for k, run in enumerate(runs):
-        ds = pd.read_csv(run / "metrics.csv").dataset.iloc[0]
-        t, sig, det, tru, sections = detector_series(run, ds)
+    for k, (run, ds) in enumerate(runs):
+        _, sections = D.load(D.draw_of(ds, FIG_SEED))
+        z, zi = np.load(run / "traces.npz"), np.load(run / "init_traces.npz")
+        t, sig, det = (np.concatenate([zi[k], z[k]]) for k in ("t_dec", "sigma_h", "labels_detected"))
+        tru = np.array(D.oracle(sections, t))
         a1, a2 = axes[2 * k], axes[2 * k + 1]
         a2.sharex(a1)
         a1.tick_params(labelbottom=False)
@@ -537,12 +526,11 @@ def fig_library(root, out, builders):
 
 
 def fig_init(root, out, builders):
-    runs = [r for r, _, _ in finished_runs(root, FIG_SEED)]
+    runs = time_runs(root)
     if not runs:
         return
     fig, axes = plt.subplots(len(runs), 1, figsize=(7.0, 1.9 * len(runs)), squeeze=False)
-    for ax, run in zip(axes[:, 0], runs):
-        ds = pd.read_csv(run / "metrics.csv").dataset.iloc[0]
+    for ax, (run, ds) in zip(axes[:, 0], runs):
         data, sections = D.load(D.draw_of(ds, FIG_SEED))
         z = np.load(run / "init_traces.npz")
         highlight(ax, sections, kinds=("5 m",))
@@ -566,11 +554,11 @@ def fig_init(root, out, builders):
 SHORT = {"30 s from the first fix after the outage": "Recovery (30 s)"}
 
 
-def fig_headline(met, out, builders):
+def fig_headline(met, out):
     colour = {"Raw GPS": INK["muted"], "Baseline THETA0": INK["secondary"], PLAIN: SERIES["static"],
               PLAIN_BO: SERIES["static_bo"], FULL_GWO: SERIES["gwo"], FULL_BO: SERIES["bo"], FULL: SERIES["llm"]}
     methods = [(m, name, colour[m]) for m, name in BENCH if m in set(met.method)]
-    dss = [x for x in C.DATASETS if x in set(met.dataset)]
+    dss = drives(met)
     mets = METRICS[:4]                                 # 15 m, normal GPS, recovery, outage
     fig, axes = plt.subplots(len(mets), len(dss), figsize=(7.0, 1.05 + 0.32 * len(methods) * len(mets)),
                              squeeze=False, sharey=True)
@@ -630,7 +618,7 @@ def table_wins(met, builders):
     error) and the number of draws on which it beats both. Raw GPS has no position during the outage, so there
     the reference is the default EKF alone."""
     out = []
-    for ds in [x for x in C.DATASETS if x in set(met.dataset)]:
+    for ds in drives(met):
         d = met[met.dataset == ds]
         for col, lab in BENCH_METRICS:
             v = d.pivot_table(index="seed", columns="method", values=col)
@@ -695,19 +683,20 @@ def main():
     ini_init = load(init_root)[1] if init_root.exists() else pd.DataFrame()
     md = ["# Q/R library: paper tables",
           f"Root: {root}; seeds {', '.join(str(int(x)) for x in sorted(met.seed.unique()))}; main builder {b}.", ""]
+    wins, main_t, tests = table_wins(met, builders), table_main(met), table_tests(met)
     for name, title, df in (("wins", "Does each full system beat raw GPS and the default EKF (THETA0)? Mean RMSE (m) over the "
                                      "noise draws, reduction against each (+ = lower error), draws on which it beats "
-                                     "both (outage: the EKF alone, raw GPS has no fixes)", table_wins(met, builders)),
+                                     "both (outage: the EKF alone, raw GPS has no fixes)", wins),
                             ("main", "Benchmark: the GWO, BO and LLM systems at the three GPS sections, horizontal RMSE (m), mean ± "
                                      "std over noise draws (the 5 m section is in the training part: in-sample)",
-                             table_main(met, builders)),
+                             main_t),
                             ("controls", "Controls, test part, horizontal RMSE (m), mean ± std over noise draws",
-                             table_main(met, builders, CONTROLS, METRICS)),
+                             table_main(met, CONTROLS, METRICS)),
                             ("effects", "RMSE reduction (positive = lower error) per drive: geometric mean over the "
                                         "noise draws, 95 % t-interval over the draws", table_effects(met)),
                             ("tests", "Primary comparisons (named before the run): reduction across the 5 drives "
                                       "(each drive's mean over its draws), 95 % t-interval across drives, one-sample "
-                                      "t-test across drives, Holm-adjusted over the 15 tests", table_tests(met)),
+                                      "t-test across drives, Holm-adjusted over the 15 tests", tests),
                             ("tuner_cost", "Search cost per run (library, one-Q/R entry and online updates)",
                              table_tuner_cost(root)),
                             ("ablation", f"Ablations ({BUILDER[b]} builder), test part RMSE (m)",
@@ -725,18 +714,17 @@ def main():
     fig_test_error(root, fo, b)
     fig_library(root, fo, builders)
     fig_init(init_root, fo, builders)
-    fig_headline(met, fo, builders)
+    fig_headline(met, fo)
     (out / "captions.md").write_text(CAPTIONS.format(seed=FIG_SEED), encoding="utf-8")
     if a.publish or (a.publish is None and root.resolve() == C.OUT.resolve()):
         seeds = ", ".join(str(int(x)) for x in sorted(met.seed.unique()))
-        tests = table_tests(met)
         blocks = [f"Noise draws {seeds}. Horizontal RMSE in metres, mean ± std over the draws, at the three GPS "
                   "sections: the 5 m section (training part: in-sample, its fixes were used to tune the library, "
                   "never its truth), the unseen 15 m section and the outage (test part).", "",
-                  "**Table 1. Benchmark: GWO, BO and LLM systems at 5 m, 15 m and the outage.**", "", table_main(met, builders).to_markdown(index=False), "",
+                  "**Table 1. Benchmark: GWO, BO and LLM systems at 5 m, 15 m and the outage.**", "", main_t.to_markdown(index=False), "",
                   "**Table 2. Does each system beat raw GPS and the default EKF (THETA0)?** Descriptive, no test. Mean RMSE over the draws, "
                   "reduction against each (+ = lower error), draws on which it beats both (outage: the EKF alone, "
-                  "raw GPS has no fixes).", "", table_wins(met, builders).to_markdown(index=False), "",
+                  "raw GPS has no fixes).", "", wins.to_markdown(index=False), "",
                   "**Table 3. Primary tests** (named before the run): RMSE reduction across the drives (each "
                   "drive's geometric mean over its draws; positive = lower error), 95 % t-interval, one-sample "
                   "t-test across drives, Holm-adjusted over the family.", "",
