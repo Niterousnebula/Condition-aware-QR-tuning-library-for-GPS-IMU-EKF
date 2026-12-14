@@ -161,12 +161,13 @@ FULL, FULL_GWO, PLAIN = "Library + online update (llm)", "Library + online updat
 FULL_BO, PLAIN_BO = "Library + online update (bo)", "Static (bo)"
 THETA0 = "Baseline THETA0"
 DETECTOR_R = "Detector R (no tuning)"            # evaluate.DETECTOR_R
+SAGE_HUSA = "Sage-Husa (adaptive R)"             # evaluate.SAGE_HUSA
 # the five methods of the main comparison, in table order
 BENCH = [("Raw GPS", "Raw GPS"), (THETA0, "Default EKF (THETA0)"), (FULL_GWO, "GWO system"),
          (FULL_BO, "BO system"), (FULL, "LLM system")]
 # controls: the same tuners without the suite (one GPS-only tuned Q/R for the drive), and the detector's R alone
 CONTROLS = [(PLAIN, "GWO, one Q/R (no suite)"), (PLAIN_BO, "BO, one Q/R (no suite)"),
-            (DETECTOR_R, "Detector R, no tuning")]
+            (DETECTOR_R, "Detector R, no tuning"), (SAGE_HUSA, "Sage-Husa adaptive R [3]")]
 LABEL = dict(BENCH + CONTROLS)
 # per-drive effects: (method, reference)
 PAIRS = ((FULL_GWO, THETA0), (FULL_BO, THETA0), (FULL, THETA0), (FULL, FULL_GWO), (FULL, FULL_BO),

@@ -12,6 +12,8 @@ from .runs import is_done, run_json as _run_json, slug as _slug  # noqa: F401
 
 
 DETECTOR_R = "Detector R (no tuning)"
+SAGE_HUSA = "Sage-Husa (adaptive R)"
+SAGE_HUSA_B = 0.98                                 # forgetting factor of the classical adaptive-R filter [3]
 
 
 def _jsonable(v):
@@ -120,17 +122,18 @@ def self_update_run(drive, start, labels, stats, library0, proposer_name, nomina
             "used": used_all, "events": events, "library": library}
 
 
-def default_ekf(drive):
+def default_ekf(drive, sage_b=None):
     """The default EKF of [1]: THETA0 for the whole drive, run from the drive start to its end with every fix
     fused (no distance gate, no jump gate, no other part of the system). Returns its positions over the training
-    part and its rollout over the test part (positions, NIS log), continued from its own state at the split."""
+    part and its rollout over the test part (positions, NIS log), continued from its own state at the split.
+    sage_b: the same filter with Sage-Husa adaptive R (the baseline of [3]), its R estimate carried over the split."""
     th = drive.theta0[None, None]
     n_tr = (drive.i_split + drive.decide - 1) // drive.decide
     n_dec = (drive.S.n - 1 - drive.i_split + drive.decide - 1) // drive.decide
     o = runner.run_test(drive, runner.initial_state(drive), np.repeat(th, n_tr, 1), s_from=0, s_to=drive.i_split,
-                        keep=False, gate=None)
+                        keep=False, gate=None, sage_b=sage_b)
     pos_tr = o["pos"].cpu().numpy()[:, 0]
-    return pos_tr, runner.run_test(drive, runner._state(o), np.repeat(th, n_dec, 1), gate=None)
+    return pos_tr, runner.run_test(drive, runner._state(o), np.repeat(th, n_dec, 1), gate=None, sage_b=sage_b)
 
 
 def nis_over_dof(drive, nis_log):
@@ -407,6 +410,13 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     rows.append({"method": "Baseline THETA0", **m, "switches": 0})
     traces["Baseline THETA0"] = out0["pos"].cpu().numpy()[:, 0]
     del out0
+    _, out_sh = default_ekf(drive, SAGE_HUSA_B)
+    nis_sh = nis_over_dof(drive, out_sh["nis_log"])
+    pos_sh = out_sh["pos"].cpu().numpy()[:, 0]
+    m, _, _ = metrics(drive, sections, pos_sh, None if nis_sh is None else nis_sh[0])
+    rows.append({"method": SAGE_HUSA, **m, "switches": 0})
+    traces[SAGE_HUSA] = pos_sh
+    del out_sh
     nis = nis_over_dof(drive, out["nis_log"])
     for i, name in enumerate(names):
         m, _, _ = metrics(drive, sections, pos_all[:, i], None if nis is None else nis[i])

@@ -287,7 +287,7 @@ def motion_update(S, x, P, nhc, zupt):
 
 
 def rollout(S, s0, x, P, n_steps, log_q, log_r, policy=None, gate=False, decide_every=1, keep_nis=False,
-            z_drop=None, t_last0=None, p_fix0=None, keep_innov=False, z_jump=None, jump_max=None, draw=None):
+            z_drop=None, t_last0=None, p_fix0=None, keep_innov=False, z_jump=None, jump_max=None, draw=None, sage_b=None, sage0=None):
     """Run B filters from their own start steps s0 (B,) for n_steps IMU predictions.
 
     log_q (B x 4), log_r (B x 3): the base noise in log10. With a policy (callable () -> (dlog_q, dlog_r)),
@@ -303,6 +303,9 @@ def rollout(S, s0, x, P, n_steps, log_q, log_r, policy=None, gate=False, decide_
     (S.jump_r_scale; the soft jump gate; the GPS velocity keeps its R).
     draw (B,): each element's noise draw on a stream with several (Stream.add_draws): its fixes come from
     S.zD[draw] and its jumps from z_jump[draw] (z_jump then D x (n-1) x U); the times are shared.
+    sage_b (forgetting factor b, off by default): Sage-Husa adaptive R. The GPS variance in force starts at the
+    base R (or at sage0, {"R": B x m, "k": B}, from an earlier rollout) and after each used fix becomes
+    (1-d) R + d diag(y y^T - H P- H^T), d = (1-b)/(1-b^(k+1)), k the fixes used so far, floored at 1e-2 x the base R.
 
     Returns a dict with pos (n_steps+1, B, 3), failed (B), the final x, P, t_last,
     p_fix, the Q/R in force (with a policy) and optionally every update's NIS and innovation.
@@ -322,6 +325,9 @@ def rollout(S, s0, x, P, n_steps, log_q, log_r, policy=None, gate=False, decide_
     pos = [x[:, 0:3]]
     lq, lr = log_q, log_r
     Q_c, R = q_r_from_log(lq, lr, S.ch)
+    if sage_b is not None:
+        sage = {"R": R.clone(), "k": torch.zeros(B, dtype=DTYPE, device=dev)} if sage0 is None else dict(sage0)
+        R_floor = 1e-2 * R
     for i in range(n_steps):
         if policy is not None and i % decide_every == 0:
             dq, dr = policy()
@@ -349,8 +355,15 @@ def rollout(S, s0, x, P, n_steps, log_q, log_r, policy=None, gate=False, decide_
                 j = (z_jump[s, u] if draw is None else z_jump[draw, s, u]).expand(B)
                 R_su = torch.where((j > jump_max).view(B, 1),
                                    torch.maximum(R, (j * j / 2.0).view(B, 1) * S.jump_r_scale), R)
+            if sage_b is not None:
+                R_su = sage["R"]
+                hpht = torch.diagonal(P.index_select(1, S.ch).index_select(2, S.ch), dim1=1, dim2=2)
             x, P, t_last, p_fix, up = update(S, x, P, z_su, R_su, has & ~failed, t_now, t_last, gate, p_fix)
             used = up["used"]
+            if sage_b is not None:
+                d = ((1 - sage_b) / (1 - sage_b ** (sage["k"] + 1))).view(B, 1)
+                R_new = torch.maximum((1 - d) * sage["R"] + d * (up["y"] ** 2 - hpht), R_floor)
+                sage = {"R": torch.where(used.view(B, 1), R_new, sage["R"]), "k": sage["k"] + used}
             if keep_nis:
                 nis_log.append((S.zt[s, u].detach(), up["nis"].detach(), used))
             if keep_innov:
@@ -366,6 +379,8 @@ def rollout(S, s0, x, P, n_steps, log_q, log_r, policy=None, gate=False, decide_
         failed = failed | bad
         pos.append(x[:, 0:3])
     out = {"pos": torch.stack(pos), "failed": failed, "x": x, "P": P, "t_last": t_last, "p_fix": p_fix}
+    if sage_b is not None:
+        out["sage"] = sage
     if keep_innov:
         out["innov_log"] = innov_log
     if keep_nis:
