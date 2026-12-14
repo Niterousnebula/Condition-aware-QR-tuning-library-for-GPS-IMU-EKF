@@ -5,7 +5,6 @@ import threading
 import numpy as np
 import torch
 
-
 from . import aekf, config as C
 from . import data as D
 
@@ -48,12 +47,10 @@ class Drive:
         return th
 
 
-def _state(out, b=None):
-    sel = (lambda v: v) if b is None else (lambda v: v[b:b + 1])
-    st = {"x": sel(out["x"]).detach(), "P": sel(out["P"]).detach(), "t_last": sel(out["t_last"]).detach(),
-          "p_fix": sel(out["p_fix"]).detach()}
+def _state(out):
+    st = {k: out[k].detach() for k in ("x", "P", "t_last", "p_fix")}
     if "sage" in out:
-        st["sage"] = {k: sel(v).detach() for k, v in out["sage"].items()}
+        st["sage"] = {k: v.detach() for k, v in out["sage"].items()}
     return st
 
 

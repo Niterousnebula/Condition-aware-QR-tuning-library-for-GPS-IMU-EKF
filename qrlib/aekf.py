@@ -1,8 +1,8 @@
 """The batched 16-state GPS-IMU EKF used by the Q/R library (PyTorch, float64, CPU or GPU).
 
-The filter math is the one in ekf/filter.py (reference, filterpy) and ekf/gpu.py (batched): the same
-strapdown prediction, the same Jacobians built from the same constant matrices (ekf.gpu._basis), Joseph-form
-GPS update and quaternion normalisation after every prediction and update. On top of that:
+Strapdown prediction (quaternion helpers in ekf/filter.py), Jacobians built from the constant matrices of
+ekf.gpu._basis, Joseph-form GPS update and quaternion normalisation after every prediction and update. On top
+of that:
 
 * Q_c and R can change at every decision and differ per batch element (the library's settings);
 * every batch element can start at its own IMU step from its own state (scoring windows, chained runs);
@@ -25,7 +25,7 @@ DTYPE = torch.float64
 def q_r_from_log(log_q, log_r, channels):
     """log10 noise -> Q_c (B x 12) and the R variances of the used channels (B x m).
 
-    log_q = [acc, gyro, bias-acc RW, bias-gyro RW]; log_r = [xy, z, vel], as ekf.tuning.theta_to_QR.
+    log_q = [acc, gyro, bias-acc RW, bias-gyro RW]; log_r = [xy, z, vel], the layout of theta (base_logs).
     """
     q = 10.0 ** log_q
     Q_c = q.repeat_interleave(3, dim=1)
@@ -52,7 +52,7 @@ class Stream:
         self.jump_r_scale = T(np.array([1.0, 1.0, C.R_VERT ** 2, 0.0, 0.0, 0.0])[self.channels])
         z_all = np.hstack([data["p_gps"], data["v_gps"]])[:, self.channels]
 
-        # run_ekf's schedule: the first fix sets x0; fixes with t <= t_imu[k] follow prediction k
+        # schedule: the first fix sets x0; fixes with t <= t_imu[k] follow prediction k
         j, n_gps = 1, len(t_gps)
         while j < n_gps and t_gps[j] <= t_imu[0]:
             j += 1
@@ -160,7 +160,7 @@ def _normalize(S, x, P):
 
 
 def predict(S, x, P, a_m, w_m, dt, Q_c):
-    """ekf.filter.GpsImuEKF.predict_x + P = F P F' + Q + normalize, for B elements with their own dt."""
+    """Strapdown state prediction, P = F P F' + Q and quaternion normalisation, for B elements with their own dt."""
     B = x.shape[0]
     dt = dt.view(B, 1)
     dt3 = dt.view(B, 1, 1)
@@ -212,7 +212,7 @@ def predict(S, x, P, a_m, w_m, dt, Q_c):
 
 
 def update(S, x, P, z, R, has_fix, t_now, t_last, gate, p_fix=None):
-    """Joseph-form GPS update (filterpy's), applied where has_fix and, with gate="fix", the fix lies within
+    """Joseph-form GPS update, applied where has_fix and, with gate="fix", the fix lies within
     GATE_VMAX * (t_now - t_last) + GATE_MARGIN of the last accepted fix p_fix (horizontal). Returns x, P, t_last,
     p_fix and a dict with this update's innovation, NIS and masks."""
     ch = S.ch
@@ -391,7 +391,7 @@ def rollout(S, s0, x, P, n_steps, log_q, log_r, policy=None, gate=False, decide_
 
 
 def base_logs(theta, B, device):
-    """log_q (B x 4), log_r (B x 3) tensors from a 7-vector theta (ekf.tuning layout), or B x 7 thetas."""
+    """log_q (B x 4), log_r (B x 3) tensors from a 7-vector theta (log10 of Q4 then R3), or B x 7 thetas."""
     th = torch.as_tensor(np.asarray(theta, dtype=float), dtype=DTYPE, device=device)
     th = th.expand(B, -1) if th.dim() == 1 else th
     return th[:, :4].contiguous(), th[:, 4:7].contiguous()

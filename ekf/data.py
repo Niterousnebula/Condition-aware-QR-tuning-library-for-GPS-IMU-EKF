@@ -1,6 +1,6 @@
 """Loading a processed dataset: processed_data/<id>/ (IMU in SI units, GPS and ground truth in ENU, time rebased
 to the first IMU sample; a channel a source does not have is NaN). load_data returns one dictionary of numpy arrays:
-t_imu, accel, gyro, t_gps, p_gps, v_gps, t_true, p_true, motion, plus the dataset id and its theta0."""
+t_imu, accel, gyro, t_gps, p_gps, v_gps, t_true, p_true, plus the dataset id and its theta0."""
 import json
 from pathlib import Path
 
@@ -16,14 +16,11 @@ class DatasetNotReady(ValueError):
     """The dataset lacks something a GPS-aided EKF tuned against ground truth needs."""
 
 
-def load_data(dataset=DEFAULT_DATASET, processed_dir=PROCESSED_DIR, allow_unready=False, require_gt=True):
+def load_data(dataset=DEFAULT_DATASET, processed_dir=PROCESSED_DIR):
     """Read processed_data/<dataset>/ into the dictionary the filter uses.
 
     A dataset that is not processed yet raises FileNotFoundError. One the pipeline marked not
-    ekf_ready (no GPS, no ground truth, too short, ...) raises DatasetNotReady, unless
-    allow_unready is set, which still needs a GPS file to exist. A ground-truth file is also
-    required unless require_gt is False (for plotting a run without scoring it): the ground
-    truth arrays are then empty and nothing that scores against them can be used.
+    ekf_ready, or without a GPS or ground-truth file, raises DatasetNotReady.
     """
     folder = Path(processed_dir) / dataset
     if not (folder / "meta.json").is_file():
@@ -32,16 +29,15 @@ def load_data(dataset=DEFAULT_DATASET, processed_dir=PROCESSED_DIR, allow_unread
     # A derived dataset (make_noisy_gps.py) holds only its own gps.csv; IMU and truth come from its source.
     source = Path(processed_dir) / meta["derived_from"] if "derived_from" in meta else folder
     ready = meta.get("ekf_ready", {})
-    if not ready.get("ready") and not allow_unready:
+    if not ready.get("ready"):
         raise DatasetNotReady(f"dataset {dataset!r} is not ready for the EKF: " + "; ".join(ready.get("reasons", [])))
-    for name in ("gps", "gt") if require_gt else ("gps",):
+    for name in ("gps", "gt"):
         if not ((folder if name == "gps" else source) / f"{name}.csv").is_file():
             raise DatasetNotReady(f"dataset {dataset!r} has no {name}.csv, so the EKF cannot run on it")
 
     imu = pd.read_csv(source / "imu.csv")
     gps = pd.read_csv(folder / "gps.csv")
-    gt_path = source / "gt.csv"
-    gt = pd.read_csv(gt_path) if gt_path.is_file() else pd.DataFrame(columns=["t", "e", "n", "u"], dtype=float)
+    gt = pd.read_csv(source / "gt.csv")
     data = {
         "t_imu": imu["t"].to_numpy(),
         "accel": imu[["ax", "ay", "az"]].to_numpy(),
@@ -51,7 +47,6 @@ def load_data(dataset=DEFAULT_DATASET, processed_dir=PROCESSED_DIR, allow_unread
         "v_gps": gps[["ve", "vn", "vu"]].to_numpy(),
         "t_true": gt["t"].to_numpy(),
         "p_true": gt[["e", "n", "u"]].to_numpy(),
-        "motion": gt["motion"].to_numpy() if "motion" in gt.columns else np.full(len(gt), "unknown"),
         "dataset": dataset,
         # top platform speed for the plausibility rule (a car drive sets it; the walking-speed drives keep the default)
         "max_speed_ms": meta.get("max_speed_ms"),

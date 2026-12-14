@@ -7,8 +7,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from . import build, config as C, data as D, runner
-from .runs import is_done, run_json as _run_json, slug as _slug  # noqa: F401
+from . import build, config as C, data as D, runner, runs
 
 
 DETECTOR_R = "Detector R (no tuning)"
@@ -210,14 +209,14 @@ def train_metrics(drive, sections, pos):
     return {f"train_rmse_{k}": _rmse(eh[v]) for k, v in parts.items()}
 
 
-def _every(drive, hz=C.TRACE_HZ):
-    return max(1, int(round(1.0 / (hz * float(np.median(np.diff(drive.t)))))))
+def _every(drive):
+    return max(1, int(round(1.0 / (C.TRACE_HZ * float(np.median(np.diff(drive.t)))))))
 
 
 def _merge_old(out_dir, builders, df, df_init, traces, init_traces):
     """A run with other builders already in out_dir (e.g. GWO and BO first, then the LLM): keep their rows and
     traces, the ones this run made (its builders and the shared methods, recomputed identically) win."""
-    r = _run_json(out_dir)
+    r = runs.run_json(out_dir)
     if r is None:
         return list(builders), df, df_init, traces, init_traces
     old = [b for b in r.get("builders", []) if b not in builders]
@@ -341,7 +340,7 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     """One (seed, drive): every method on the test part. prep: prepare()'s result (made here if None);
     prebuilt: {builder: (library, one-Q/R entry)} built already (prebuild: all draws in lockstep)."""
     t0 = time.time()
-    out_dir = (C.OUT / _slug(dataset)) if out_dir is None else out_dir
+    out_dir = (C.OUT / runs.slug(dataset)) if out_dir is None else out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     prep = prepare(dataset, smoke, device, log) if prep is None else prep
     (draw, data, sections, t_split, drive, rounds, K, maxw, irounds, urounds, uK, n_tr, n_dec, t_dec_tr, t_dec_te, lab_tr, act_tr, act_det, st_tr, st_te, act_orc, act_nf, nominal_sig, states, start0) = (prep[k] for k in PREP_KEYS)
@@ -458,7 +457,7 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
         traces[name] = su["pos"]
         events[b] = su["events"]
         (out_dir / f"online_{b}.json").write_text(json.dumps(_jsonable(
-            {"events": su["events"], "library": {k: v for k, v in su["library"].items()}}), indent=1))
+            {"events": su["events"], "library": su["library"]}), indent=1))
         log(f"  {name}: {time.time() - r0:.0f} s, {len(su['events'])} new entries")
 
     df = pd.DataFrame(rows)
