@@ -3,7 +3,7 @@
 Reads every finished seed under --root (results/main/seed_<s>/<dataset>/) and, when they exist, the ablation
 scenarios next to it (initmode, delta, noslow, onestep, narrowq), and writes <root>/paper/:
   tables/  main, gains, ablation, init, llm_cost, detector  (.md and .tex; mean +- std over seeds)
-  figures/ fig1_pipeline ... fig7_initialization     (.png and .pdf)
+  figures/ fig2_detector ... fig7_initialization     (.png and .pdf)
   captions.md
 Time plots use the first seed and the LLM builder (else the first builder found). Shaded bands are the GPS
 sections exactly. Error traces on log axes are cut at 1 cm (the axis floor), not clamped to it.
@@ -404,60 +404,6 @@ def table_detector(root):
 
 
 # ------------------------------------------------------------------ figures
-def fig_pipeline(out):
-    """The filter (top row) and the tuning (bottom row); the suite's four additions are the filled boxes."""
-    fig, ax = plt.subplots(figsize=(7.0, 3.1))
-    ax.set_axis_off()
-    ax.set_xlim(0, 11)
-    ax.set_ylim(0, 4.75)
-    suite = dict(fc="#f1f0ec", ec=INK["primary"], lw=1.2)
-
-    def box(x, y, w, h, text, fc="white", ec=INK["muted"], lw=0.8, bold=None):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08", fc=fc, ec=ec, lw=lw))
-        if bold:                                   # first line in bold: the addition's name
-            ax.text(x + w / 2, y + h - 0.12, bold, ha="center", va="top", fontsize=7, weight="bold")
-            ax.text(x + w / 2, y + (h - 0.3) / 2, text, ha="center", va="center", fontsize=6.5, color=INK["primary"])
-        else:
-            ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7, color=INK["primary"])
-
-    def arrow(a, b, text=None, rad=0.0, dx=0.0, dy=0.1, ha="center"):
-        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=8, color=INK["secondary"], lw=0.8,
-                                     connectionstyle=f"arc3,rad={rad}"))
-        if text:
-            ax.text((a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy, text, ha=ha, fontsize=6, color=INK["secondary"])
-
-    # filter
-    box(0.1, 2.45, 1.3, 0.9, "GPS fixes")
-    box(2.6, 3.75, 3.6, 0.85, "soft jump gate: R raised to each fix's jump;\njump trigger switches the entry (4 of 7)",
-        bold="Plausibility filter", **suite)
-    box(2.0, 2.4, 2.0, 1.0, "Condition detector\nnoise level over 15 s,\nGPS fixes only")
-    box(4.9, 2.4, 2.1, 1.0, "one Q/R setting\nper GPS condition", bold="Condition library", **suite)
-    box(7.7, 2.4, 2.0, 1.0, "16-state EKF\nQ/R in force")
-    box(7.95, 0.3, 1.5, 0.85, "IMU\n(accel, gyro)")
-    arrow((1.4, 2.9), (2.0, 2.9))
-    arrow((4.0, 2.9), (4.9, 2.9), "condition")
-    arrow((7.0, 2.9), (7.7, 2.9), "Q, R")
-    arrow((9.7, 2.9), (10.9, 2.9))
-    ax.text(10.9, 3.02, "position", ha="right", fontsize=7, color=INK["secondary"])
-    arrow((0.75, 3.35), (2.6, 4.17), rad=-0.25)
-    arrow((5.6, 3.75), (5.6, 3.4), "switch", dx=0.08, dy=-0.04, ha="left")
-    arrow((6.2, 4.17), (8.7, 3.4), "gated fixes", rad=-0.25, dx=1.05, dy=0.17, ha="left")
-    arrow((8.7, 1.15), (8.7, 2.4))
-    # tuning
-    ax.add_patch(FancyBboxPatch((0.1, 0.15), 7.3, 1.35, boxstyle="round,pad=0.02,rounding_size=0.08", fc="white",
-                                ec=INK["muted"], lw=0.8, ls=(0, (3, 2))))
-    ax.text(1.2, 0.82, "Tuner: GWO or\nthe LLM proposes\nQ/R settings, scored\non GPS fixes only", ha="center",
-            va="center", fontsize=6.5)
-    box(2.4, 0.3, 2.35, 1.05, "offline, training part:\nnear-best candidates\nre-ranked by a 30 s coast",
-        bold="Slow loop", **suite)
-    box(4.95, 0.3, 2.3, 1.05, "a new condition: instant R\nfrom the detector, then an\nR search after 20 s",
-        bold="Online update", **suite)
-    arrow((0.75, 2.45), (0.75, 1.5), "fixes", dx=0.08, dy=-0.04, ha="left")
-    arrow((4.3, 1.35), (5.2, 2.4), "entries", dx=-0.1, dy=0.0, ha="right")
-    arrow((6.4, 1.35), (6.4, 2.4), "new entry", dx=0.08, dy=-0.04, ha="left")
-    save(fig, out, "fig1_pipeline")
-
-
 def detector_series(run, ds):
     _, sections = D.load(D.draw_of(ds, FIG_SEED))
     z, zi = np.load(run / "traces.npz"), np.load(run / "init_traces.npz")
@@ -656,12 +602,8 @@ CAPTIONS = """# Figure captions
 Shaded bands mark the injected GPS sections (5 m noise, 15 m noise, outage), at their exact start and end.
 Figures 2, 4, 5 and 7 show one noise draw (the lowest reported, draw {seed}); figures 3 and 6 cover all draws.
 
-- **Fig. 1 (fig1_pipeline)**: the system. Top row, the filter: GPS fixes go to the condition detector (GPS fixes
-  only), which selects the library's entry for the EKF. Bottom row, the tuning: GWO, BO or the LLM proposes
-  Q/R settings scored on GPS fixes only. Filled boxes are the four additions: the condition library, the
-  plausibility filter (soft jump gate: each fix's R raised to its jump; jump trigger switches to a noisier entry), the slow loop
-  (offline: near-best candidates re-ranked by a 30 s coast) and the online update (a new condition gets an
-  instant R from the detector, then an R search after 20 s).
+- **Fig. 1 (docs/figures/architecture, drawn by docs/make_architecture.py)**: the system and its three
+  contributions (badges 1-3).
 - **Fig. 2 (fig2_detector)**: estimated GPS noise and the detected condition against the true sections, whole
   drive, noise draw {seed}.
 - **Fig. 3 (fig3_headline)**: raw GPS, the default EKF (THETA0) and the GWO, BO and LLM systems: horizontal
@@ -777,7 +719,6 @@ def main():
             md.append(write_table(df, out / "tables", name, title))
     (out / "tables" / "all.md").write_text("\n".join(md), encoding="utf-8")
     fo = out / "figures"
-    fig_pipeline(fo)
     fig_detector(root, fo)
     fig_onset(root, fo, b)
     fig_test_error(root, fo, b)

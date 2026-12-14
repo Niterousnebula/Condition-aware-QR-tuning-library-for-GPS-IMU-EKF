@@ -45,9 +45,9 @@ Our contributions:
 
 ## 3. Method
 
-![The system](docs/figures/fig1_pipeline.png)
+![The system](docs/figures/architecture.png)
 
-*Fig. 1. The system. Offline, a tuner fills one library entry for each GPS condition in the training part. Online, the detector picks an entry every second. The plausibility filter gates fixes, and at a noise onset it forces a fast switch. An unseen condition gets an instant entry, which a short search then refines.*
+*Fig. 1. The system. Sensor data are processed and THETA0 is set. A tuner (GWO, BO or an LLM) fills the Q/R library of the condition-aware EKF, one entry per GPS condition from nominal to outage. The GPS-only score J ranks every setting, so no step needs ground truth. While driving, the detector picks an entry for each fix, the soft jump gate weighs each fix, and a new condition gets its own entry through the online update. Badges 1–3 mark the three contributions.*
 
 ### 3.1 The filter
 
