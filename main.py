@@ -16,10 +16,10 @@ Steps, each in its own process (so an ablation's settings cannot leak into the n
     1. main run        5 seeds x 5 drives (iNav-WHU playground00 and street00, rig cars A-C), in two steps:
                        GWO and BO on every draw and drive first (offline searches batched on the GPU), then the
                        LLM on every draw anI so has the baseline THETA0 (python -m qrlib) -> results/main/seed_<s>/
-    2. ablations       LLM only, the first AB_DRAWS reported draws: initialization mode, displacement score, no
+    2. truth suite     the same seeds and drives scored against the ground truth (--truth) -> results/main_truth/
+    3. ablations       LLM only, the first AB_DRAWS reported draws: initialization mode, displacement score, no
                        slow loop, one-step score, Q over +- 1 decade -> results/initmode/, delta/, noslow/,
                        onestep/, narrowq/
-    3. truth suite     the same seeds and drives scored against the ground truth (--truth) -> results/main_truth/
     4. report          tables and figures (python -m qrlib.report) -> results/main/paper/
 Within a step the drives run side by side, one process each (qrlib.config.PARALLEL_DRIVES), and each drive's
 draws search in lockstep (qrlib.config.BATCH_BUILD): GWO and BO share GPU passes, as paper 1's seeds did; the
