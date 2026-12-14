@@ -50,8 +50,11 @@ class Drive:
 
 def _state(out, b=None):
     sel = (lambda v: v) if b is None else (lambda v: v[b:b + 1])
-    return {"x": sel(out["x"]).detach(), "P": sel(out["P"]).detach(), "t_last": sel(out["t_last"]).detach(),
-            "p_fix": sel(out["p_fix"]).detach()}
+    st = {"x": sel(out["x"]).detach(), "P": sel(out["P"]).detach(), "t_last": sel(out["t_last"]).detach(),
+          "p_fix": sel(out["p_fix"]).detach()}
+    if "sage" in out:
+        st["sage"] = {k: sel(v).detach() for k, v in out["sage"].items()}
+    return st
 
 
 def initial_state(drive):
@@ -444,10 +447,11 @@ def cat_states(states):
 
 
 @torch.no_grad()
-def run_test(drive, start, tables, s_from=None, s_to=None, keep=True, jumps=None, gate=C.GATE):
+def run_test(drive, start, tables, s_from=None, s_to=None, keep=True, jumps=None, gate=C.GATE, sage_b=None):
     """One rollout over [s_from, s_to) for B filters, each following its own per-decision theta table
     (B x n_dec x 7) and, with jumps (B x n_dec, inf = off), its jump gate limit; gate=None fuses every fix (no
-    distance gate either: the default EKF). Returns positions (n+1, B, 3),
+    distance gate either: the default EKF); sage_b: Sage-Husa adaptive R (aekf.rollout), its state
+    continued from start["sage"]. Returns positions (n+1, B, 3),
     the Q/R in force, the end state and the NIS log."""
     S = drive.S
     s_from = drive.i_split if s_from is None else s_from
@@ -464,5 +468,6 @@ def run_test(drive, start, tables, s_from=None, s_to=None, keep=True, jumps=None
     rep = lambda v: v.expand(B, *v.shape[1:]).clone() if v.shape[0] == 1 else v
     out = aekf.rollout(S, [s_from] * B, rep(start["x"]), rep(start["P"]), s_to - s_from, lq, lr, policy=pol,
                        gate=gate, decide_every=drive.decide, t_last0=rep(start["t_last"]),
-                       p_fix0=rep(start["p_fix"]), keep_nis=keep, z_jump=drive.z_jump if jt is not None else None)
+                       p_fix0=rep(start["p_fix"]), keep_nis=keep, z_jump=drive.z_jump if jt is not None else None,
+                       sage_b=sage_b, sage0=start.get("sage") and {k: rep(v) for k, v in start["sage"].items()})
     return out
