@@ -95,7 +95,7 @@ def main(argv=None):
                     help="ablation: no slow loop (the best innovation score wins, no long-coast re-rank)")
     ap.add_argument("--onestep", action="store_true", help="ablation: score without simulated GPS dropouts")
     ap.add_argument("--narrow-q", action="store_true", help="ablation: Q searched over THETA0 +- 1 decade (not +- 3)")
-    ap.add_argument("--noise", choices=("white", "gm", "ramp", "t3"), default=C.NOISE_MODEL,
+    ap.add_argument("--noise", choices=C.NOISE_MODELS, default=C.NOISE_MODEL,
                     help="GPS error model of the noise sections -> results/main_<model>/ (draws: make_noisy_gps.py --noise)")
     ap.add_argument("--force", action="store_true", help="rerun (seed, dataset) pairs that are already done")
     ap.add_argument("--no-seed-batch", action="store_true",

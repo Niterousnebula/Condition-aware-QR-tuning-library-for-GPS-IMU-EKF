@@ -60,7 +60,6 @@ def noise_seed(base, seed):
 
 
 GM_TAU_S = 30.0
-MODELS = ("white", "gm", "ramp", "t3")
 
 
 def position_noise(model, rng, axis, t, t0, t1):
@@ -81,7 +80,7 @@ def position_noise(model, rng, axis, t, t0, t1):
         return x * axis
     ang = rng.uniform(0.0, 2.0 * np.pi)                # ramp: slow bias, linear 0 -> sqrt(3) sigma_h
     dirn = np.array([np.cos(ang), np.sin(ang), rng.choice([-1.0, 1.0])])
-    return (np.sqrt(3.0) * (t - t0) / (t1 - t0))[:, None] * dirn * axis * np.sqrt(2.0)   # axis*sqrt2 = sigma_h x [1,1,1.5]
+    return np.sqrt(3.0) * ((t - t0) / (t1 - t0))[:, None] * dirn * axis * [np.sqrt(2.0), np.sqrt(2.0), 1.0]   # RMS: x,y sigma_h; z axis[2]
 
 
 def draw(base, seed, model="white"):
@@ -133,7 +132,7 @@ def draw(base, seed, model="white"):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seeds", type=int, nargs="+", default=list(C.SEEDS))
-    ap.add_argument("--noise", choices=MODELS, default="white", help="GPS error model of the noise sections; "
+    ap.add_argument("--noise", choices=C.NOISE_MODELS, default="white", help="GPS error model of the noise sections; "
                     "non-white draws go to <base>_<model>_s<seed>")
     ap.add_argument("--drives", nargs="+", default=list(C.DATASETS))
     a = ap.parse_args()

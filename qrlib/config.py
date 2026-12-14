@@ -148,5 +148,6 @@ UPDATE_R_UP = 0.0
 UPDATE_R_UP_MOTION = 0.5
 UPDATE_ROUNDS, UPDATE_K = 3, 8
 SEED = 0
+NOISE_MODELS = ("white", "gm", "ramp", "t3")
 NOISE_MODEL = "white"          # GPS error model of the noise sections (python -m qrlib --noise); draws: make_noisy_gps.py
 # The builders' own settings are in GWO_config.py, BO_config.py and LLM_config.py at the repository root.
