@@ -91,7 +91,8 @@ SEVERITY = ("nominal", "moderate", "heavy", "extreme")
 
 # GPS-only score with simulated dropouts: in the scoring windows of the entries that must coast (nominal, recovery,
 # the one-setting entry; build.search) the fixes from 5 to 10 s into each 15 s are hidden, so the score also measures the prediction after coasting on the IMU (what Q decides)
-SCORE_KIND = "innovation"        # "innovation": |z - p_pred|; "delta" (ablation): GPS displacement vs predicted
+SCORE_KIND = "innovation"        # "innovation": |z - p_pred|; "delta" (ablation): GPS displacement vs predicted;
+# "truth" (--truth variant): position error against the ground truth, for the GPS-only vs truth table
 # displacement. The delta score was no better in two seed-0 ablations (2026-11-26, -28), so innovation it is.
 # No NIS (consistency) term: GPS error drifts slowly, so NIS against GPS is low for every setting in range and
 # a term pushing it to 1 only lowered Q, costing up to 15 % true error in R/Q sweeps on the training windows.

@@ -13,6 +13,7 @@ GPS sections in paper 1's section colours.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -641,6 +642,33 @@ def table_wins(met, builders):
     return pd.DataFrame(out)
 
 
+def table_truth(met, mt, builders):
+    """GPS-only tuning against ground-truth tuning (results/main vs results/main_truth, same drives and budgets):
+    per drive and GPS section (5 x 3 = 15 cells for each tuning) the full system's mean RMSE, and the truth/GPS-only
+    ratio of those means (below 1: the truth score finds a better filter). Seeds are paired per drive and builder:
+    only the draws present in both roots count (n shown when fewer than the main run's)."""
+    out = []
+    for ds in drives(met):
+        for col, lab in BENCH_METRICS:
+            row = {"Drive": DS.get(ds, ds), "Section": lab}
+            for bd in builders:
+                m = f"Library + online update ({bd})"
+                x, y = [d[(d.dataset == ds) & (d.method == m)].drop_duplicates("seed").set_index("seed")
+                        for d in (met, mt)]
+                seeds = sorted(set(x.index) & set(y.index)) if col in x and col in y else []
+                if not seeds:
+                    row.update({f"{BUILDER[bd]} GPS-only": "–", f"{BUILDER[bd]} truth": "–", f"{BUILDER[bd]} truth/GPS": "–"})
+                    continue
+                v = [d.loc[seeds, col].to_numpy(float) for d in (x, y)]
+                n = f" (n={len(seeds)}/{len(x)})" if len(seeds) < len(x) else ""
+                f = [u[np.isfinite(u)] for u in v]
+                ratio = f"{f[1].mean() / f[0].mean():.2f}" if len(f[0]) and len(f[1]) else "–"
+                row.update({f"{BUILDER[bd]} GPS-only": mean_std(v[0]) + n, f"{BUILDER[bd]} truth": mean_std(v[1]) + n,
+                            f"{BUILDER[bd]} truth/GPS": ratio})
+            out.append(row)
+    return pd.DataFrame(out)
+
+
 README_START, README_END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 
 
@@ -680,6 +708,9 @@ def main():
     init_root = root
     if ini.empty or not ini.method.str.startswith("Initialization mode").any():
         init_root = ablation_roots(root)["initmode"]
+    m_ = re.fullmatch(r"main(_\w+)?", root.name)   # truth table only for main[_<noise>] roots
+    truth_root = root.parent / ("main_truth" + (m_.group(1) or "")) if m_ else None
+    truth_met = load(truth_root)[0] if truth_root is not None and truth_root.exists() else pd.DataFrame()   # --truth variant, if run
     ini_init = load(init_root)[1] if init_root.exists() else pd.DataFrame()
     md = ["# Q/R library: paper tables",
           f"Root: {root}; seeds {', '.join(str(int(x)) for x in sorted(met.seed.unique()))}; main builder {b}.", ""]
@@ -703,6 +734,9 @@ def main():
                              table_ablation(met, ablation_roots(root), b)),
                             ("init", "Initialization-mode ablation: drive start to split, RMSE (m)",
                              table_init(ini_init, builders)),
+                            ("truth", "GPS-only tuning against ground-truth tuning (--truth), the full systems, mean "
+                                      "RMSE (m) over the noise draws and the truth/GPS-only ratio",
+                             table_truth(met, truth_met, builders) if not truth_met.empty else pd.DataFrame()),
                             ("llm_cost", "LLM cost", table_llm(root)),
                             ("detector", f"Condition detector (noise draw {FIG_SEED})", table_detector(root))):
         if not df.empty:
