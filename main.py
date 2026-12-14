@@ -1,0 +1,264 @@
+"""Paper 2 (Library-Based, Condition-Aware Q/R Tuning for GPS-IMU Kalman Filters), everything in
+one command: the main run, the ablations, then the tables and figures.
+
+    python main.py                 # the full run, resumable (starts and stops the LLM server itself)
+    python main.py --plan          # what is done, what is left and a rough time estimate; runs nothing
+    python main.py --plots-only    # rebuild the tables and figures from finished runs
+    python main.py --smoke         # tiny budgets, rig car C only, GWO and BO (no LLM): checks the pipeline
+    python main.py --force         # run finished steps again (deletes nothing; reruns overwrite)
+    python main.py --no-seed-batch # no lockstep over the draws, one drive at a time (slower, same results)
+
+The LLM is a llama-server on this machine (LLAMA_SERVER below). main.py starts it when the first LLM step
+begins and nothing answers on its port, logs it to results/main/llama_server.log and stops it when the run ends.
+A server that was already running is used as it is and left running.
+
+Steps, each in its own process (so an ablation's settings cannot leak into the next step):
+    1. main run        5 seeds x 5 drives (iNav-WHU playground00 and street00, rig cars A-C), in two steps:
+                       GWO and BO on every draw and drive first (offline searches batched on the GPU), then the
+                       LLM on every draw anI so has the baseline THETA0 (python -m qrlib) -> results/main/seed_<s>/
+    2. ablations       LLM only, the first AB_DRAWS reported draws: initialization mode, displacement score, no
+                       slow loop, one-step score, Q over +- 1 decade -> results/initmode/, delta/, noslow/,
+                       onestep/, narrowq/
+    3. report          tables and figures (python -m qrlib.report) -> results/main/paper/
+Within a step the drives run side by side, one process each (qrlib.config.PARALLEL_DRIVES), and each drive's
+draws search in lockstep (qrlib.config.BATCH_BUILD): GWO and BO share GPU passes, as paper 1's seeds did; the
+LLM's requests reach the server's 8 slots together. Results in results/<scenario>/ (results_smoke/ for --smoke).
+The tuners are GWO.py, BO.py and LLM.py, each with its *_config.py, as paper 1's optimizers.
+
+Resumable: a finished (seed, drive) is skipped, so after an interruption run
+the same command again. Crashes are run again automatically: a drive whose process dies is retried once on its
+own (qrlib run_parallel), and at the end a verification pass checks every (seed, drive) of every step and runs
+any incomplete step once more (only what is missing), then rebuilds the tables and figures. The exit code is 1
+if anything is still incomplete after that. Everything printed goes to
+results/main/main.log, every session is appended to results/main/main_manifest.json, and
+results/main/.main.lock marks a run in progress (reset.py refuses to delete while it exists).
+"""
+import argparse
+import json
+import os
+import platform
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+DRIVES = ("inavwhu/playground00_outages_s0", "inavwhu/street00_outages_s0", "rig/carA_outages_s0", "rig/carB_outages_s0", "rig/carC_outages_s0")
+from qrlib.config import SEEDS  # held-out noise draws 16-20; draw 0 was the development draw (qrlib.config.DEV_SEED)
+BUILDERS = ("llm", "gwo", "bo")  # the benchmark: baseline THETA0 (always run) against the GWO, BO and LLM builders
+ABLATIONS = (("initialization mode (library built while driving)", "--init-mode", "initmode"),
+             ("displacement score (not the innovation score)", "--delta-score", "delta"),
+             ("no slow loop (best innovation score wins)", "--no-slow", "noslow"),
+             ("one-step score (no simulated dropouts)", "--onestep", "onestep"),
+             ("Q over THETA0 +- 1 decade", "--narrow-q", "narrowq"))
+AB_DRAWS = 3                    # ablations run on the first 3 reported draws
+SMOKE_DRIVES, SMOKE_BUILDERS, SMOKE_SEEDS = ("rig/carC_outages_s0",), ("gwo", "bo"), (0, 1)
+# Minutes per noise draw of each drive with all five drives side by side (the run of 2026-12-07: a drive's wall
+# time over its draws): GWO + BO, the LLM (main run), an LLM ablation, the initialization-mode ablation. The LLM
+# shares the server's 8 slots with the other drives, so its time depends on all of them running together.
+MINUTES = {"inavwhu/playground00_outages_s0": (10.8, 14.8, 17.2, 25.6),
+           "inavwhu/street00_outages_s0": (11.3, 15.7, 18.2, 26.3),       # LLM: estimated (that run crashed)
+           "rig/carA_outages_s0": (3.2, 9.7, 11.7, 18.0), "rig/carB_outages_s0": (3.1, 8.8, 10.4, 13.0),
+           "rig/carC_outages_s0": (2.8, 9.5, 11.1, 18.0)}
+# + the systems' run over the training part for the 5 m section (added after that run): ~1.7 min a draw on
+# i2Nav-Robot, ~0.4 on a rig car
+
+
+def estimate(left, col):
+    """Minutes for the (seed, drive) pairs left: the drives run side by side, so the slowest drive decides."""
+    per = {}
+    for _, d in left:
+        per[d] = per.get(d, 0) + MINUTES[d][col]
+    return round(max(per.values(), default=0))
+
+
+LLAMA_SERVER = [r"D:\llama-b9754-bin-win-cuda-13.3-x64\llama-server.exe",
+                "-m", r"D:\Modelfile\Qwen_Qwen3.5-9B-Q4_K_M.gguf", "--alias", "qwen35-9b", "-c", "16384",
+                "--port", "8070",
+                "-np", "8",           # 8 parallel slots: the draws' and drives' requests together
+                "--cache-ram", "0"]   # no host prompt cache: by default it holds up to 8 GB of RAM
+REPORT = "tables and figures"
+SERVER_LOAD_S = 300              # how long to wait for the model to load
+
+
+def results_root(name="main", smoke=False):
+    """results/<scenario>/ (results_smoke/ for --smoke), as in paper 1."""
+    return ROOT / ("results_smoke" if smoke else "results") / name
+
+
+def done(root, seed, ds, builders=None):
+    """Finished with the current design (qrlib.config.DESIGN, stamped in run.json by qrlib.evaluate), with every
+    builder in builders."""
+    from qrlib import runs
+    return runs.is_done(root / f"seed_{seed}" / runs.slug(ds), builders)
+
+
+def steps(smoke):
+    """(name, python arguments, done?, minutes left) in order."""
+    py = []
+    if smoke:
+        drives, builders, seeds, ab_seeds, ab_builders = SMOKE_DRIVES, SMOKE_BUILDERS, SMOKE_SEEDS, SMOKE_SEEDS[:1], SMOKE_BUILDERS
+        extra = ["--smoke"]
+    else:
+        drives, builders, seeds, ab_seeds, ab_builders = DRIVES, BUILDERS, SEEDS, SEEDS[:AB_DRAWS], ("llm",)
+        extra = []
+    root = results_root(smoke=smoke)
+    # GWO and BO first, on every draw and drive (their searches batched on the GPU, which the LLM does not hold
+    # yet); then the LLM on every draw and drive, adding its rows to the same run folders
+    for group in ([b for b in builders if b != "llm"], [b for b in builders if b == "llm"]):
+        if not group:
+            continue
+        left = [(s, d) for s in seeds for d in drives if not done(root, s, d, group)]
+        col = 1 if group == ["llm"] else 0
+        py.append((f"main run: seeds {list(seeds)} x {len(drives)} drives x {', '.join(group)}",
+                   ["-m", "qrlib", "--seeds", *map(str, seeds), "--builders", *group, "--datasets", *drives, *extra],
+                   not left, estimate(left, col)))
+    for name, flag, base in ABLATIONS:
+        r = results_root(base, smoke)
+        left = [(s, d) for s in ab_seeds for d in drives if not done(r, s, d, ab_builders)]
+        py.append((f"ablation: {name}", ["-m", "qrlib", flag, "--seeds", *map(str, ab_seeds), "--builders",
+                                         *ab_builders, "--datasets", *drives, *extra],
+                   not left, estimate(left, 3 if flag == "--init-mode" else 2)))
+    py.append((REPORT, ["-m", "qrlib.report", "--root", str(root)], False, 1))
+    return py
+
+
+class Tee:
+    """Copy everything printed into the run log."""
+
+    def __init__(self, path):
+        self.f = open(path, "a", encoding="utf-8")
+
+    def __call__(self, line):
+        sys.stdout.write(line)
+        sys.stdout.flush()
+        self.f.write(line)
+        self.f.flush()
+
+
+def run_step(args, log):
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
+    p = subprocess.Popen([sys.executable, *args], cwd=ROOT, env=env, stdout=subprocess.PIPE,
+                         stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    for line in p.stdout:
+        log(line)
+    return p.wait()
+
+
+def start_server(llm, log_path):
+    """Start LLAMA_SERVER unless one already answers; returns the process to stop later (None if not ours)."""
+    try:
+        llm.check_server()
+        return None
+    except RuntimeError:
+        pass
+    print(f"starting llama-server (log: {log_path})", flush=True)
+    p = subprocess.Popen(LLAMA_SERVER, stdout=open(log_path, "a", encoding="utf-8"), stderr=subprocess.STDOUT)
+    for _ in range(SERVER_LOAD_S):
+        if p.poll() is not None:
+            raise SystemExit(f"llama-server exited with code {p.returncode}; see {log_path}")
+        try:
+            llm.check_server()
+            print("llama-server ready", flush=True)
+            return p
+        except RuntimeError:
+            time.sleep(1)
+    p.kill()
+    raise SystemExit(f"llama-server not ready after {SERVER_LOAD_S} s; see {log_path}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--plan", action="store_true", help="print what is done and left, run nothing")
+    ap.add_argument("--plots-only", action="store_true", help="only rebuild the tables and figures")
+    ap.add_argument("--smoke", action="store_true", help="tiny budgets, rig car C only, GWO and BO, no LLM")
+    ap.add_argument("--force", action="store_true", help="run finished steps again")
+    ap.add_argument("--no-seed-batch", action="store_true",
+                    help="no lockstep over the draws and no drives side by side (slower; the same results to rounding)")
+    a = ap.parse_args()
+
+    plan = steps(a.smoke)
+    if a.plots_only:
+        plan = [s for s in plan if s[0] == REPORT]
+    if a.plan:
+        total = 0
+        for name, args, finished, minutes in plan:
+            state = "done" if finished and not a.force else f"~{minutes} min"
+            total += 0 if finished and not a.force else minutes
+            print(f"  {'[x]' if finished else '[ ]'} {name:62s} {state}")
+        print(f"rough time left: {total / 60:.1f} h (from the timed run of 2026-12-07; the i2Nav-Robot drives dominate)")
+        return
+
+    root = results_root(smoke=a.smoke)
+    root.mkdir(parents=True, exist_ok=True)
+    lock = root / ".main.lock"
+    try:                                                # atomic: two runs started together cannot both pass
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        raise SystemExit(f"{lock} exists: a main.py run is in progress (delete the lock if none is).")
+    os.write(fd, str(os.getpid()).encode())
+    os.close(fd)
+    server = None
+    log = Tee(root / "main.log")
+    session = {"started": datetime.now().isoformat(timespec="seconds"), "argv": sys.argv[1:],
+               "python": sys.version.split()[0], "platform": platform.platform(), "steps": []}
+    t0 = time.time()
+
+    def run_one(name, args, force):
+        nonlocal server
+        if args[1] == "qrlib":
+            args = [*args, *(["--force"] if force else []), *(["--no-seed-batch"] if a.no_seed_batch else [])]
+        if "llm" in args and server is None and not a.smoke:
+            # started only now: the GWO/BO step before it uses the GPU for its batched searches
+            sys.path.insert(0, str(ROOT))
+            import LLM as llm
+            server = start_server(llm, root / "llama_server.log")
+        log(f"\n=== {name}\n    python {' '.join(args)}\n")
+        s0 = time.time()
+        code = run_step(args, log)
+        status = "ok" if code == 0 else f"failed (exit {code})"
+        log(f"=== {name}: {status} in {(time.time() - s0) / 60:.1f} min\n")
+        session["steps"].append({"step": name, "status": status, "minutes": round((time.time() - s0) / 60, 1)})
+        return code == 0
+
+    try:
+        log(f"\n######## main.py {' '.join(sys.argv[1:])}  {session['started']}\n")
+        report_ok = True
+        for name, args, finished, _ in plan:
+            if finished and not a.force:
+                log(f"\n=== {name}: done already\n")
+                session["steps"].append({"step": name, "status": "skipped (done)"})
+                continue
+            ok = run_one(name, args, a.force)
+            if name == REPORT:
+                report_ok = ok
+        # Verification: every (draw, drive) of every step must be finished. A step that is not (a drive's process
+        # crashed twice, or the step failed) is run once more, without --force, so only what is missing runs;
+        # then the tables and figures are rebuilt.
+        left = [] if a.plots_only else [p for p in steps(a.smoke) if not p[2] and p[0] != REPORT]
+        log(f"\n=== verification: " + ("every step is complete\n" if not left else
+            f"{len(left)} step(s) incomplete, running them again: {', '.join(p[0] for p in left)}\n"))
+        for name, args, _, _ in left:
+            run_one(name + " (again)", args, False)
+        if left:
+            report_ok = run_one(REPORT, next(p[1] for p in plan if p[0] == REPORT), False)
+        failed = [] if a.plots_only else [p[0] for p in steps(a.smoke) if not p[2] and p[0] != REPORT]
+        if not report_ok:
+            failed.append(REPORT)
+    finally:
+        if server is not None:                          # free the GPU (shared machine)
+            server.terminate()
+            server.wait(timeout=30)
+        lock.unlink(missing_ok=True)
+        session["finished"] = datetime.now().isoformat(timespec="seconds")
+        man = root / "main_manifest.json"
+        hist = json.loads(man.read_text()) if man.exists() else []
+        man.write_text(json.dumps(hist + [session], indent=1), encoding="utf-8")
+    log(f"\nall steps in {(time.time() - t0) / 60:.1f} min" + (f"; STILL INCOMPLETE: {', '.join(failed)}" if failed else "")
+        + f"; tables and figures in {root / 'paper'}\n")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
