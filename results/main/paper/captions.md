@@ -3,12 +3,8 @@
 Shaded bands mark the injected GPS sections (5 m noise, 15 m noise, outage), at their exact start and end.
 Figures 2, 4, 5 and 7 show one noise draw (the lowest reported, draw 21); figures 3 and 6 cover all draws.
 
-- **Fig. 1 (fig1_pipeline)**: the system. Top row, the filter: GPS fixes go to the condition detector (GPS fixes
-  only), which selects the library's entry for the EKF. Bottom row, the tuning: GWO, BO or the LLM proposes
-  Q/R settings scored on GPS fixes only. Filled boxes are the four additions: the condition library, the
-  plausibility filter (soft jump gate: each fix's R raised to its jump; jump trigger switches to a noisier entry), the slow loop
-  (offline: near-best candidates re-ranked by a 30 s coast) and the online update (a new condition gets an
-  instant R from the detector, then an R search after 20 s).
+- **Fig. 1 (docs/figures/architecture, drawn by docs/make_architecture.py)**: the system and its three
+  contributions (badges 1-3).
 - **Fig. 2 (fig2_detector)**: estimated GPS noise and the detected condition against the true sections, whole
   drive, noise draw 21.
 - **Fig. 3 (fig3_headline)**: raw GPS, the default EKF (THETA0) and the GWO, BO and LLM systems: horizontal
