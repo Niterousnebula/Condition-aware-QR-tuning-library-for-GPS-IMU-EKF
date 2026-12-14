@@ -641,6 +641,23 @@ def table_wins(met, builders):
     return pd.DataFrame(out)
 
 
+def table_truth(met, mt, builders):
+    """GPS-only tuning against ground-truth tuning (results/main vs results/main_truth, same seeds, drives, budgets):
+    per drive and GPS section (5 x 3 = 15 cells for each tuning) the full system's mean RMSE over the draws, and
+    the truth/GPS-only ratio (below 1: the truth score finds a better filter than the GPS-only score)."""
+    out = []
+    for ds in drives(met):
+        for col, lab in BENCH_METRICS:
+            row = {"Drive": DS.get(ds, ds), "Section": lab}
+            for bd in builders:
+                m = f"Library + online update ({bd})"
+                v = [x[x.dataset == ds].query("method == @m")[col].mean() if col in x else np.nan for x in (met, mt)]
+                row.update({f"{BUILDER[bd]} GPS-only": f"{v[0]:.2f}", f"{BUILDER[bd]} truth": f"{v[1]:.2f}",
+                            f"{BUILDER[bd]} truth/GPS": f"{v[1] / v[0]:.2f}"})
+            out.append(row)
+    return pd.DataFrame(out)
+
+
 README_START, README_END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
 
 
@@ -680,6 +697,8 @@ def main():
     init_root = root
     if ini.empty or not ini.method.str.startswith("Initialization mode").any():
         init_root = ablation_roots(root)["initmode"]
+    truth_root = root.parent / (root.name.replace("main", "main_truth", 1) if root.name.startswith("main") else "main_truth")
+    truth_met = load(truth_root)[0] if truth_root.exists() else pd.DataFrame()   # --truth variant, if run
     ini_init = load(init_root)[1] if init_root.exists() else pd.DataFrame()
     md = ["# Q/R library: paper tables",
           f"Root: {root}; seeds {', '.join(str(int(x)) for x in sorted(met.seed.unique()))}; main builder {b}.", ""]
@@ -703,6 +722,9 @@ def main():
                              table_ablation(met, ablation_roots(root), b)),
                             ("init", "Initialization-mode ablation: drive start to split, RMSE (m)",
                              table_init(ini_init, builders)),
+                            ("truth", "GPS-only tuning against ground-truth tuning (--truth), the full systems, mean "
+                                      "RMSE (m) over the noise draws and the truth/GPS-only ratio",
+                             table_truth(met, truth_met, builders) if not truth_met.empty else pd.DataFrame()),
                             ("llm_cost", "LLM cost", table_llm(root)),
                             ("detector", f"Condition detector (noise draw {FIG_SEED})", table_detector(root))):
         if not df.empty:

@@ -19,7 +19,8 @@ Steps, each in its own process (so an ablation's settings cannot leak into the n
     2. ablations       LLM only, the first AB_DRAWS reported draws: initialization mode, displacement score, no
                        slow loop, one-step score, Q over +- 1 decade -> results/initmode/, delta/, noslow/,
                        onestep/, narrowq/
-    3. report          tables and figures (python -m qrlib.report) -> results/main/paper/
+    3. truth suite     the same seeds and drives scored against the ground truth (--truth) -> results/main_truth/
+    4. report          tables and figures (python -m qrlib.report) -> results/main/paper/
 Within a step the drives run side by side, one process each (qrlib.config.PARALLEL_DRIVES), and each drive's
 draws search in lockstep (qrlib.config.BATCH_BUILD): GWO and BO share GPU passes, as paper 1's seeds did; the
 LLM's requests reach the server's 8 slots together. Results in results/<scenario>/ (results_smoke/ for --smoke).
@@ -114,6 +115,14 @@ def steps(smoke):
         py.append((f"main run: seeds {list(seeds)} x {len(drives)} drives x {', '.join(group)}",
                    ["-m", "qrlib", "--seeds", *map(str, seeds), "--builders", *group, "--datasets", *drives, *extra],
                    not left, estimate(left, col)))
+    # the truth variant: the same seeds and drives with the ground-truth score (GWO + BO, then the LLM), no ablations
+    rt = results_root("main_truth", smoke)
+    for group in ([b for b in builders if b != "llm"], [b for b in builders if b == "llm"]):
+        if group:
+            left = [(s, d) for s in seeds for d in drives if not done(rt, s, d, group)]
+            py.append((f"truth suite: seeds {list(seeds)} x {len(drives)} drives x {', '.join(group)}",
+                       ["-m", "qrlib", "--truth", "--seeds", *map(str, seeds), "--builders", *group, "--datasets", *drives,
+                        *extra], not left, estimate(left, 1 if group == ["llm"] else 0)))
     for name, flag, base in ABLATIONS:
         r = results_root(base, smoke)
         left = [(s, d) for s in ab_seeds for d in drives if not done(r, s, d, ab_builders)]

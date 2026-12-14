@@ -1,5 +1,5 @@
 """Running the filter: one Stream per drive, checkpoints of a reference run, scoring candidates on windows
-with the GPS-only score, and the piecewise online run that follows the library."""
+with the GPS-only score (--truth: the position error against the ground truth), and the piecewise online run that follows the library."""
 import threading
 
 import numpy as np
@@ -75,6 +75,17 @@ def checkpoints(drive, theta, steps):
     return out_states
 
 
+def _truth_sums(out, S, s0, n_steps, lo, hi):
+    """C.SCORE_KIND "truth" (--truth): per element the sum of squared horizontal position errors against the ground
+    truth (at IMU times) over the steps whose time is in [lo, hi), and their count. lo, hi: (B,) times."""
+    idx = torch.as_tensor(np.asarray(s0), device=S.device).long().view(-1, 1) + torch.arange(1, n_steps + 1, device=S.device)
+    idx = torch.clamp(idx, max=S.n - 1)
+    T = S.t[idx]
+    e2 = ((out["pos"][1:].transpose(0, 1)[..., :2] - S.p_true[idx][..., :2]) ** 2).sum(-1)
+    H = (T >= lo.view(-1, 1)) & (T < hi.view(-1, 1))
+    return torch.where(H, e2, torch.zeros_like(e2)).sum(1).cpu().numpy(), H.sum(1).cpu().numpy().astype(float)
+
+
 @torch.no_grad()
 def score_candidates(drive, thetas, windows, states, jump_max=None, drop=True):
     """GPS-only score of each candidate over every fix in every window, the filter switching to the candidate
@@ -115,7 +126,9 @@ def score_many(drive, reqs):
                        **_jump_many(drive, [(jm, len(t) * len(wins)) for t, wins, _, jm in reqs], draws is not None))
     t_end = torch.as_tensor(np.concatenate([[S.t[min(w[1], S.n - 1)].item() for w in wins] * len(t)
                                             for t, wins, _, _ in reqs]), dtype=DT, device=S.device)
-    if out["innov_log"]:
+    if C.SCORE_KIND == "truth":
+        sq_all, n_all = _truth_sums(out, S, s0, n_steps, torch.full_like(t_end, -np.inf), t_end)
+    elif out["innov_log"]:
         iy, ih = (3, 4) if C.SCORE_KIND == "delta" else (1, 2)
         T = torch.stack([e[0] for e in out["innov_log"]])
         Y = torch.stack([e[iy] for e in out["innov_log"]])
@@ -183,11 +196,14 @@ def slow_many(drive, reqs):
     if not out["innov_log"]:
         return [None] * len(reqs)
     t0 = S.t[s0t.view(-1)].view(1, -1)
-    T = torch.stack([e[0] for e in out["innov_log"]])
-    Y = torch.stack([e[1] for e in out["innov_log"]])
-    H = torch.stack([e[2] for e in out["innov_log"]]) & (T - t0 >= t_gap1) & (T - t0 < horizon)
-    sq_all = torch.where(H, Y * Y, torch.zeros_like(Y)).sum(0).cpu().numpy()
-    n_all = H.sum(0).cpu().numpy().astype(float)
+    if C.SCORE_KIND == "truth":                        # the same eval interval, all IMU steps, against the truth
+        sq_all, n_all = _truth_sums(out, S, s0, n_steps, t0.view(-1) + t_gap1, t0.view(-1) + horizon)
+    else:
+        T = torch.stack([e[0] for e in out["innov_log"]])
+        Y = torch.stack([e[1] for e in out["innov_log"]])
+        H = torch.stack([e[2] for e in out["innov_log"]]) & (T - t0 >= t_gap1) & (T - t0 < horizon)
+        sq_all = torch.where(H, Y * Y, torch.zeros_like(Y)).sum(0).cpu().numpy()
+        n_all = H.sum(0).cpu().numpy().astype(float)
     failed_all = out["failed"].cpu().numpy()
     res, i = [], 0
     for q in parts:
