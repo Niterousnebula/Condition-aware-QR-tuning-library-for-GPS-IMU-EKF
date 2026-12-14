@@ -11,11 +11,12 @@ from . import config as C
 def draw_of(dataset, seed):
     """The noise draw a run uses: seed k runs on <drive>_outages_s<k> (same
     sections, new noise; make_noisy_gps.py writes them). Results stay under the seed-0 name."""
-    if not dataset.endswith("_outages_s0") or seed == 0:
+    if not dataset.endswith("_outages_s0") or (seed == 0 and C.NOISE_MODEL == "white"):
         return dataset
-    other = dataset[:-1] + str(int(seed))
+    tag = "outages" if C.NOISE_MODEL == "white" else C.NOISE_MODEL
+    other = f"{dataset[:-len('_outages_s0')]}_{tag}_s{int(seed)}"
     if not (ekf.data.PROCESSED_DIR / other / "meta.json").exists():
-        raise FileNotFoundError(f"{other} is missing: python make_noisy_gps.py --seeds {seed}")
+        raise FileNotFoundError(f"{other} is missing: python make_noisy_gps.py --noise {C.NOISE_MODEL} --seeds {seed}")
     return other
 
 
