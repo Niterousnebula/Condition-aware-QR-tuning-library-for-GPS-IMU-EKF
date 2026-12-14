@@ -1,0 +1,176 @@
+=== seed 21, rig/carA_outages_s0: preparing
+  noise draw: rig/carA_outages_s21
+D:\BTP2 EKF\qrlib\aekf.py:42: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+  T = lambda a: torch.as_tensor(np.asarray(a, dtype=float), dtype=DTYPE, device=dev)
+=== rig/carA_outages_s0: split at 273 s (step 27313 of 54295), decision every 100 IMU steps; library: offline build
+  reference run over the training part: 14 s
+=== seed 22, rig/carA_outages_s0: preparing
+  noise draw: rig/carA_outages_s22
+=== rig/carA_outages_s0: split at 273 s (step 27313 of 54295), decision every 100 IMU steps; library: offline build
+  reference run over the training part: 15 s
+=== seed 23, rig/carA_outages_s0: preparing
+  noise draw: rig/carA_outages_s23
+=== rig/carA_outages_s0: split at 273 s (step 27313 of 54295), decision every 100 IMU steps; library: offline build
+  reference run over the training part: 21 s
+  llm: nominal, 5 window(s)
+  llm: static, 9 window(s)
+  llm: nominal, 5 window(s)
+  llm: static, 9 window(s)
+  llm: nominal, 5 window(s)
+  llm: static, 9 window(s)
+    all (one setting for the whole drive) llm    round 1: best 15.645  (LLM parsed 4/4)    all (one setting for the whole drive) llm    round 1: best 15.372  (LLM parsed 4/4)    nominal   llm    round 1: best 13.130  (LLM parsed 4/4)
+    nominal   llm    round 1: best 11.864  (LLM parsed 4/4)    nominal   llm    round 1: best 16.878  (LLM parsed 4/4)
+
+    all (one setting for the whole drive) llm    round 1: best 20.237  (LLM parsed 4/4)
+
+
+    all (one setting for the whole drive) llm    round 2: best 15.372  (LLM parsed 8/8)    nominal   llm    round 2: best 11.864  (LLM parsed 8/8)    all (one setting for the whole drive) llm    round 2: best 15.645  (LLM parsed 8/8)    all (one setting for the whole drive) llm    round 2: best 20.237  (LLM parsed 8/8)    nominal   llm    round 2: best 16.878  (LLM parsed 8/8)
+
+
+    nominal   llm    round 2: best 13.130  (LLM parsed 8/8)
+
+
+    all (one setting for the whole drive) llm    round 3: best 15.645  (LLM parsed 8/8)
+    nominal   llm    round 3: best 13.130  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 3: best 15.372  (LLM parsed 8/8)    all (one setting for the whole drive) llm    round 3: best 20.237  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 4: best 15.645  (LLM parsed 8/8)    nominal   llm    round 3: best 11.864  (LLM parsed 8/8)
+    nominal   llm    round 3: best 16.419  (LLM parsed 8/8)
+
+
+    nominal   llm    round 4: best 11.864  (LLM parsed 8/8)
+    nominal   llm    round 4: best 13.130  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 4: best 14.979  (LLM parsed 8/8)    all (one setting for the whole drive) llm    round 5: best 14.932  (LLM parsed 4/4)    nominal   llm    round 4: best 16.359  (LLM parsed 8/8)
+
+    all (one setting for the whole drive) llm    round 4: best 20.237  (LLM parsed 8/8)
+
+    all (one setting for the whole drive) llm    round 5: best 20.070  (LLM parsed 4/4)    nominal   llm    round 5: best 11.864  (LLM parsed 4/4)    nominal   llm    round 5: best 13.010  (LLM parsed 4/4)
+
+
+    nominal   llm    round 5: best 15.705  (LLM parsed 4/4)    all (one setting for the whole drive) llm    round 5: best 14.785  (LLM parsed 4/4)    all (one setting for the whole drive) llm    round 6: best 14.301  (LLM parsed 4/4)
+
+
+    nominal   llm    round 6: best 11.800  (LLM parsed 4/4)    all (one setting for the whole drive) llm    round 6: best 20.056  (LLM parsed 4/4)    nominal   llm    round 6: best 12.701  (LLM parsed 4/4)
+
+
+    nominal   llm    round 6: best 14.877  (LLM parsed 4/4)    all (one setting for the whole drive) llm    round 7: best 14.087  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 6: best 14.022  (LLM parsed 4/4)
+
+    all (one setting for the whole drive) llm    round 7: best 20.019  (LLM parsed 4/4)    nominal   llm    round 7: best 11.800  (LLM parsed 4/4)    nominal   llm    round 7: best 12.444  (LLM parsed 4/4)
+
+
+    all (one setting for the whole drive) llm    round 7: best 13.854  (LLM parsed 4/4)    all (one setting for the whole drive) llm    round 8: best 14.080  (LLM parsed 4/4)    nominal   llm    round 7: best 14.532  (LLM parsed 4/4)
+
+
+    nominal   llm    round 8: best 12.390  (LLM parsed 4/4)    all (one setting for the whole drive) llm    round 8: best 20.006  (LLM parsed 4/4)    nominal   llm    round 8: best 11.779  (LLM parsed 4/4)
+
+    all (one setting for the whole drive) slow loop: 8 near-best candidates, coasting error 345.35 -> 345.35 m (pick 1 by fast score, fast score +0.0 %)
+
+    nominal   llm    round 8: best 14.456  (LLM parsed 4/4)    nominal   slow loop: 8 near-best candidates, coasting error 418.05 -> 391.32 m (pick 8 by fast score, fast score +4.5 %)    all (one setting for the whole drive) slow loop: 8 near-best candidates, coasting error 378.22 -> 356.58 m (pick 8 by fast score, fast score +0.8 %)
+
+
+    all (one setting for the whole drive) llm    round 8: best 13.783  (LLM parsed 4/4)    nominal   slow loop: 8 near-best candidates, coasting error 451.96 -> 401.16 m (pick 8 by fast score, fast score +2.7 %)
+
+  llm: moderate, 2 window(s)
+  llm: moderate, 1 window(s)
+    nominal   slow loop: 8 near-best candidates, coasting error 495.73 -> 492.50 m (pick 7 by fast score, fast score +2.5 %)    all (one setting for the whole drive) slow loop: 8 near-best candidates, coasting error 316.58 -> 308.37 m (pick 8 by fast score, fast score +4.3 %)
+
+  llm: moderate, 2 window(s)
+    moderate  llm    round 1: best 7.716  (LLM parsed 4/4)    moderate  llm    round 1: best 10.981  (LLM parsed 4/4)
+
+    moderate  llm    round 1: best 6.743  (LLM parsed 4/4)
+    moderate  llm    round 2: best 10.981  (LLM parsed 8/8)    moderate  llm    round 2: best 7.397  (LLM parsed 8/8)
+
+    moderate  llm    round 2: best 6.743  (LLM parsed 8/8)
+    moderate  llm    round 3: best 7.394  (LLM parsed 8/8)    moderate  llm    round 3: best 10.981  (LLM parsed 8/8)
+
+    moderate  llm    round 3: best 6.743  (LLM parsed 8/8)
+    moderate  llm    round 4: best 7.394  (LLM parsed 0/8)    moderate  llm    round 4: best 10.981  (LLM parsed 8/8)    moderate  llm    round 4: best 6.743  (LLM parsed 8/8)
+
+
+    moderate  llm    round 5: best 7.392  (LLM parsed 4/4)    moderate  llm    round 5: best 10.890  (LLM parsed 4/4)
+
+    moderate  llm    round 5: best 6.387  (LLM parsed 4/4)
+    moderate  llm    round 6: best 10.822  (LLM parsed 4/4)    moderate  llm    round 6: best 7.392  (LLM parsed 4/4)
+
+    moderate  llm    round 6: best 6.378  (LLM parsed 4/4)
+    moderate  llm    round 7: best 10.819  (LLM parsed 4/4)    moderate  llm    round 7: best 7.391  (LLM parsed 4/4)
+
+    moderate  llm    round 7: best 6.363  (LLM parsed 4/4)
+    moderate  llm    round 8: best 10.803  (LLM parsed 4/4)    moderate  llm    round 8: best 7.391  (LLM parsed 4/4)
+
+    moderate  llm    round 8: best 6.363  (LLM parsed 4/4)    moderate  slow loop: 8 near-best candidates, coasting error 215.65 -> 203.64 m (pick 4 by fast score, fast score +0.3 %)
+
+    moderate  slow loop: 8 near-best candidates, coasting error 110.86 -> 60.45 m (pick 7 by fast score, fast score +1.1 %)
+    moderate  slow loop: 8 near-best candidates, coasting error 112.13 -> 107.31 m (pick 6 by fast score, fast score +0.9 %)
+  rig/carA_outages_s0: offline searches of llm for draws [21, 22, 23] batched on the cpu in 22.6 min
+=== seed 21
+  llm library: nominal 14.814 (THETA0 21.959), moderate 6.421 (THETA0 8.491); static 14.080
+  test part, 5 fixed methods: 25 s
+  training part (5 m section), 1 systems: 25 s
+  online llm: new condition 'heavy' at t = 342 s
+    heavy     llm    round 1: best 18.035  (LLM parsed 4/4)
+    heavy     llm    round 2: best 18.035  (LLM parsed 8/8)
+    heavy     llm    round 3: best 18.035  (LLM parsed 4/4)
+  online llm: new condition 'recovery' at t = 465 s
+    recovery  llm    round 1: best 4.243  (LLM parsed 4/4)
+    recovery  llm    round 2: best 4.200  (LLM parsed 8/8)
+    recovery  llm    round 3: best 4.184  (LLM parsed 4/4)
+  Library + online update (llm): 152 s, 2 new entries
+method  train_rmse_all  train_rmse_moderate_5m  train_rmse_moderate_5m_first10s  train_rmse_outside
+THETA0            9.74                    8.77                             8.18                10.1
+                               method  rmse_all  rmse_heavy_15m  rmse_outage  rmse_recovery_30s  rmse_outside  nis_over_dof  switches  online_entries  rmse_moderate_5m
+                              Raw GPS      7.19            14.5          NaN               3.93           4.2           NaN       NaN             NaN              7.76
+                      Baseline THETA0       177            11.3          522               4.74           7.2           3.7         0             NaN              8.77
+               Detector R (no tuning)       174            10.6          512               4.78          7.72          2.77        46             NaN               NaN
+                         Static (llm)      61.2            11.2          179               2.87          7.61          88.5         0             NaN               NaN
+                        Library (llm)      29.1            13.7         82.6               2.93          6.95          5.91         3             NaN               NaN
+        Library, true condition (llm)      75.4            12.1          221               3.04          6.85          5.84         2             NaN               NaN
+Library, no plausibility filter (llm)       116            10.9          342               3.24          5.22          21.8         4             NaN               NaN
+        Library + online update (llm)      50.3            14.2          146               2.96          7.41          5.63       NaN               2              7.09
+  done in 4.2 min
+=== seed 22
+  llm library: nominal 12.952 (THETA0 22.097), moderate 7.410 (THETA0 8.730); static 14.372
+  test part, 5 fixed methods: 27 s
+  training part (5 m section), 1 systems: 23 s
+  online llm: new condition 'extreme' at t = 351 s
+    extreme   llm    round 1: best 19.176  (LLM parsed 4/4)
+    extreme   llm    round 2: best 19.176  (LLM parsed 8/8)
+    extreme   llm    round 3: best 19.158  (LLM parsed 4/4)
+  online llm: new condition 'recovery' at t = 465 s
+    recovery  llm    round 1: best 4.771  (LLM parsed 4/4)
+    recovery  llm    round 2: best 4.715  (LLM parsed 8/8)
+    recovery  llm    round 3: best 4.715  (LLM parsed 4/4)
+  Library + online update (llm): 167 s, 2 new entries
+method  train_rmse_all  train_rmse_moderate_5m  train_rmse_moderate_5m_first10s  train_rmse_outside
+THETA0            9.79                    8.99                             7.87                10.1
+                               method  rmse_all  rmse_heavy_15m  rmse_outage  rmse_recovery_30s  rmse_outside  nis_over_dof  switches  online_entries  rmse_moderate_5m
+                              Raw GPS      8.05            16.8          NaN               3.93           4.2           NaN       NaN             NaN              8.06
+                      Baseline THETA0       151            10.7          445               5.07          7.12          3.56         0             NaN              8.99
+               Detector R (no tuning)       162            13.8          477               4.93          7.26          2.83        38             NaN               NaN
+                         Static (llm)      39.1              11          113               2.89          7.07           111         0             NaN               NaN
+                        Library (llm)       128            14.5          376               3.01           8.9          24.6         6             NaN               NaN
+        Library, true condition (llm)      40.4            15.4          116               2.92          8.58          22.2         2             NaN               NaN
+Library, no plausibility filter (llm)       122            15.5          358               2.98          7.15          41.7         6             NaN               NaN
+        Library + online update (llm)       126            14.2          370                  3          8.81          24.2       NaN               2              6.03
+  done in 4.3 min
+=== seed 23
+  llm library: nominal 12.099 (THETA0 21.637), moderate 10.919 (THETA0 12.687); static 20.158
+  test part, 5 fixed methods: 23 s
+  training part (5 m section), 1 systems: 22 s
+  online llm: new condition 'recovery' at t = 465 s
+    recovery  llm    round 1: best 8.056  (LLM parsed 4/4)
+    recovery  llm    round 2: best 7.993  (LLM parsed 8/8)
+    recovery  llm    round 3: best 7.985  (LLM parsed 4/4)
+  Library + online update (llm): 71 s, 1 new entries
+method  train_rmse_all  train_rmse_moderate_5m  train_rmse_moderate_5m_first10s  train_rmse_outside
+THETA0            9.95                    9.61                             8.09                10.1
+                               method  rmse_all  rmse_heavy_15m  rmse_outage  rmse_recovery_30s  rmse_outside  nis_over_dof  switches  online_entries  rmse_moderate_5m
+                              Raw GPS       5.8            10.4          NaN               3.93           4.2           NaN       NaN             NaN              8.62
+                      Baseline THETA0       137            7.95          403               5.13           7.2          3.07         0             NaN              9.61
+               Detector R (no tuning)       158            9.37          464               4.96          7.48          2.77        39             NaN               NaN
+                         Static (llm)        79              18         78.9                146          70.8          44.9         0             NaN               NaN
+                        Library (llm)        71            12.3          208                  3          9.61          24.8         8             NaN               NaN
+        Library, true condition (llm)      93.6            12.2          275               2.94          9.41          23.8         2             NaN               NaN
+Library, no plausibility filter (llm)        63            9.95          184               2.99          7.59          41.7         6             NaN               NaN
+        Library + online update (llm)      71.2            12.7          208                  3          9.92          24.8       NaN               1              6.96
+  done in 2.7 min

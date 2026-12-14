@@ -1,0 +1,187 @@
+
+######## main.py   2026-12-14T03:22:16
+
+=== main run: seeds [21, 22, 23, 24, 25] x 5 drives x gwo, bo
+    python -m qrlib --seeds 21 22 23 24 25 --builders gwo bo --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0 rig/carA_outages_s0 rig/carB_outages_s0 rig/carC_outages_s0
+=== inavwhu/playground00_outages_s0: started (log run_inavwhu__playground00_outages_s0.log)
+=== inavwhu/street00_outages_s0: started (log run_inavwhu__street00_outages_s0.log)
+=== rig/carA_outages_s0: started (log run_rig__carA_outages_s0.log)
+=== rig/carB_outages_s0: started (log run_rig__carB_outages_s0.log)
+=== rig/carC_outages_s0: started (log run_rig__carC_outages_s0.log)
+=== rig/carC_outages_s0: done in 15.3 min
+=== rig/carB_outages_s0: done in 16.8 min
+=== rig/carA_outages_s0: done in 18.6 min
+=== inavwhu/playground00_outages_s0: done in 65.4 min
+=== inavwhu/street00_outages_s0: done in 67.6 min
+all done in 67.6 min, results in D:\BTP2 EKF\results\main
+=== main run: seeds [21, 22, 23, 24, 25] x 5 drives x gwo, bo: ok in 67.6 min
+
+=== main run: seeds [21, 22, 23, 24, 25] x 5 drives x llm
+    python -m qrlib --seeds 21 22 23 24 25 --builders llm --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0 rig/carA_outages_s0 rig/carB_outages_s0 rig/carC_outages_s0
+=== inavwhu/playground00_outages_s0: started (log run_inavwhu__playground00_outages_s0.log)
+=== inavwhu/street00_outages_s0: started (log run_inavwhu__street00_outages_s0.log)
+=== rig/carA_outages_s0: started (log run_rig__carA_outages_s0.log)
+=== rig/carB_outages_s0: started (log run_rig__carB_outages_s0.log)
+=== rig/carC_outages_s0: started (log run_rig__carC_outages_s0.log)
+=== rig/carC_outages_s0: done in 48.7 min
+=== rig/carB_outages_s0: done in 52.1 min
+=== rig/carA_outages_s0: done in 53.8 min
+=== inavwhu/playground00_outages_s0: done in 87.1 min
+=== inavwhu/street00_outages_s0: done in 90.9 min
+all done in 90.9 min, results in D:\BTP2 EKF\results\main
+=== main run: seeds [21, 22, 23, 24, 25] x 5 drives x llm: ok in 91.0 min
+
+=== ablation: initialization mode (library built while driving)
+    python -m qrlib --init-mode --seeds 21 22 23 --builders llm --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0 rig/carA_outages_s0 rig/carB_outages_s0 rig/carC_outages_s0
+=== inavwhu/playground00_outages_s0: started (log run_inavwhu__playground00_outages_s0.log)
+=== inavwhu/street00_outages_s0: started (log run_inavwhu__street00_outages_s0.log)
+=== rig/carA_outages_s0: started (log run_rig__carA_outages_s0.log)
+=== rig/carB_outages_s0: started (log run_rig__carB_outages_s0.log)
+=== rig/carC_outages_s0: started (log run_rig__carC_outages_s0.log)
+=== rig/carB_outages_s0: done in 35.1 min
+=== rig/carC_outages_s0: done in 42.6 min
+=== rig/carA_outages_s0: done in 44.5 min
+=== inavwhu/playground00_outages_s0: done in 78.1 min
+=== inavwhu/street00_outages_s0: done in 80.6 min
+all done in 80.6 min, results in D:\BTP2 EKF\results\initmode
+=== ablation: initialization mode (library built while driving): ok in 80.7 min
+
+=== ablation: displacement score (not the innovation score)
+    python -m qrlib --delta-score --seeds 21 22 23 --builders llm --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0 rig/carA_outages_s0 rig/carB_outages_s0 rig/carC_outages_s0
+=== inavwhu/playground00_outages_s0: started (log run_inavwhu__playground00_outages_s0.log)
+=== inavwhu/street00_outages_s0: started (log run_inavwhu__street00_outages_s0.log)
+=== rig/carA_outages_s0: started (log run_rig__carA_outages_s0.log)
+=== rig/carB_outages_s0: started (log run_rig__carB_outages_s0.log)
+=== rig/carC_outages_s0: started (log run_rig__carC_outages_s0.log)
+=== rig/carA_outages_s0: done in 32.2 min
+=== rig/carC_outages_s0: done in 34.1 min
+=== rig/carB_outages_s0: done in 35.0 min
+=== inavwhu/playground00_outages_s0: done in 55.7 min
+=== inavwhu/street00_outages_s0: done in 57.6 min
+all done in 57.6 min, results in D:\BTP2 EKF\results\delta
+=== ablation: displacement score (not the innovation score): ok in 57.7 min
+
+=== ablation: no slow loop (best innovation score wins)
+    python -m qrlib --no-slow --seeds 21 22 23 --builders llm --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0 rig/carA_outages_s0 rig/carB_outages_s0 rig/carC_outages_s0
+=== inavwhu/playground00_outages_s0: started (log run_inavwhu__playground00_outages_s0.log)
+=== inavwhu/street00_outages_s0: started (log run_inavwhu__street00_outages_s0.log)
+=== rig/carA_outages_s0: started (log run_rig__carA_outages_s0.log)
+=== rig/carB_outages_s0: started (log run_rig__carB_outages_s0.log)
+=== rig/carC_outages_s0: started (log run_rig__carC_outages_s0.log)
+=== rig/carC_outages_s0: done in 26.2 min
+=== rig/carA_outages_s0: done in 28.4 min
+=== rig/carB_outages_s0: done in 28.5 min
+=== inavwhu/playground00_outages_s0: done in 47.6 min
+=== inavwhu/street00_outages_s0: done in 48.4 min
+all done in 48.4 min, results in D:\BTP2 EKF\results\noslow
+=== ablation: no slow loop (best innovation score wins): ok in 48.4 min
+
+=== ablation: one-step score (no simulated dropouts)
+    python -m qrlib --onestep --seeds 21 22 23 --builders llm --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0 rig/carA_outages_s0 rig/carB_outages_s0 rig/carC_outages_s0
+=== inavwhu/playground00_outages_s0: started (log run_inavwhu__playground00_outages_s0.log)
+=== inavwhu/street00_outages_s0: started (log run_inavwhu__street00_outages_s0.log)
+=== rig/carA_outages_s0: started (log run_rig__carA_outages_s0.log)
+=== rig/carB_outages_s0: started (log run_rig__carB_outages_s0.log)
+=== rig/carC_outages_s0: started (log run_rig__carC_outages_s0.log)
+=== rig/carB_outages_s0: done in 31.6 min
+=== rig/carC_outages_s0: done in 33.2 min
+=== rig/carA_outages_s0: done in 34.6 min
+=== inavwhu/playground00_outages_s0: done in 56.1 min
+=== inavwhu/street00_outages_s0: done in 57.3 min
+all done in 57.3 min, results in D:\BTP2 EKF\results\onestep
+=== ablation: one-step score (no simulated dropouts): ok in 57.3 min
+
+=== ablation: Q over THETA0 +- 1 decade
+    python -m qrlib --narrow-q --seeds 21 22 23 --builders llm --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0 rig/carA_outages_s0 rig/carB_outages_s0 rig/carC_outages_s0
+=== inavwhu/playground00_outages_s0: started (log run_inavwhu__playground00_outages_s0.log)
+=== inavwhu/street00_outages_s0: started (log run_inavwhu__street00_outages_s0.log)
+=== rig/carA_outages_s0: started (log run_rig__carA_outages_s0.log)
+=== rig/carB_outages_s0: started (log run_rig__carB_outages_s0.log)
+=== rig/carC_outages_s0: started (log run_rig__carC_outages_s0.log)
+=== rig/carC_outages_s0: done in 32.7 min
+=== rig/carA_outages_s0: done in 34.7 min
+=== rig/carB_outages_s0: done in 35.6 min
+=== inavwhu/playground00_outages_s0: done in 56.9 min
+=== inavwhu/street00_outages_s0: done in 59.3 min
+all done in 59.3 min, results in D:\BTP2 EKF\results\narrowq
+=== ablation: Q over THETA0 +- 1 decade: ok in 59.4 min
+
+=== tables and figures
+    python -m qrlib.report --root D:\BTP2 EKF\results\main
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\BTP2 EKF\qrlib\report.py", line 817, in <module>
+    main()
+  File "D:\BTP2 EKF\qrlib\report.py", line 783, in main
+    fig_library(root, fo, builders)
+  File "D:\BTP2 EKF\qrlib\report.py", line 582, in fig_library
+    x = np.array([conds.index(c) for c in r.condition]) + (k - 1) * 0.18
+                  ^^^^^^^^^^^^^^
+ValueError: 'extreme' is not in list
+=== tables and figures: failed (exit 1) in 0.2 min
+
+=== verification: every step is complete
+
+all steps in 462.6 min; STILL INCOMPLETE: tables and figures; tables and figures in D:\BTP2 EKF\results\main\paper
+
+######## main.py   2026-12-14T12:10:24
+
+=== main run: seeds [21, 22, 23, 24, 25] x 5 drives x gwo, bo: done already
+
+=== main run: seeds [21, 22, 23, 24, 25] x 5 drives x llm: done already
+
+=== ablation: initialization mode (library built while driving): done already
+
+=== ablation: displacement score (not the innovation score): done already
+
+=== ablation: no slow loop (best innovation score wins): done already
+
+=== ablation: one-step score (no simulated dropouts): done already
+
+=== ablation: Q over THETA0 +- 1 decade: done already
+
+=== tables and figures
+    python -m qrlib.report --root D:\BTP2 EKF\results\main
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\BTP2 EKF\qrlib\report.py", line 817, in <module>
+    main()
+  File "D:\BTP2 EKF\qrlib\report.py", line 783, in main
+    fig_library(root, fo, builders)
+  File "D:\BTP2 EKF\qrlib\report.py", line 582, in fig_library
+    x = np.array([conds.index(c) for c in r.condition]) + (k - 1) * 0.18
+                  ^^^^^^^^^^^^^^
+ValueError: 'extreme' is not in list
+=== tables and figures: failed (exit 1) in 0.1 min
+
+=== verification: every step is complete
+
+all steps in 0.1 min; STILL INCOMPLETE: tables and figures; tables and figures in D:\BTP2 EKF\results\main\paper
+
+######## main.py   2026-12-14T12:13:39
+
+=== main run: seeds [21, 22, 23, 24, 25] x 5 drives x gwo, bo: done already
+
+=== main run: seeds [21, 22, 23, 24, 25] x 5 drives x llm: done already
+
+=== ablation: initialization mode (library built while driving): done already
+
+=== ablation: displacement score (not the innovation score): done already
+
+=== ablation: no slow loop (best innovation score wins): done already
+
+=== ablation: one-step score (no simulated dropouts): done already
+
+=== ablation: Q over THETA0 +- 1 decade: done already
+
+=== tables and figures
+    python -m qrlib.report --root D:\BTP2 EKF\results\main
+README results and docs/figures updated
+tables and figures in D:\BTP2 EKF\results\main\paper
+=== tables and figures: ok in 0.2 min
+
+=== verification: every step is complete
+
+all steps in 0.2 min; tables and figures in D:\BTP2 EKF\results\main\paper
