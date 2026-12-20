@@ -24,4 +24,4 @@ TR_SHRINK, TR_MIN = 0.5, 0.05            # halved every round down to 0.05;
 TR_LOCAL_SHARE = 0.5         # half of those rounds' proposals are local Gaussian steps (sd = half-width / 2)
 WIDE_START = 0.5             # share of round 1 spread over the whole box by a Latin hypercube (BO's opening),
                              # so the model also sees settings far from THETA0 before it proposes; the rest it proposes
-COAST_SHOW = 3               # coasting drift (slow loop) of the best 3 candidates shown in the prompt each round
+COAST_SHOW = 3               # coasting drift of the best 3 candidates shown in the prompt each round

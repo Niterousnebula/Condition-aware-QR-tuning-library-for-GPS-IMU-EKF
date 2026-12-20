@@ -1,7 +1,7 @@
 """python -m qrlib.report [--root results/main] : the paper's tables and figures from finished runs.
 
 Reads every finished seed under --root (results/main/seed_<s>/<dataset>/) and, when they exist, the ablation
-scenarios next to it (initmode, delta, noslow, onestep, narrowq), and writes <root>/paper/:
+scenarios next to it (initmode, delta, noclose, onestep, narrowq), and writes <root>/paper/:
   tables/  main, gains, ablation, init, llm_cost, detector  (.md and .tex; mean +- std over seeds)
   figures/ fig2_detector ... fig7_initialization     (.png and .pdf)
   captions.md
@@ -34,7 +34,8 @@ SECTION = {"5 m": "#e6ab02", "15 m": "#e7298a", "outage": "#7570b3"}         # p
 SECTION_LABEL = {"5 m": "5 m GPS noise", "15 m": "15 m GPS noise", "outage": "GPS outage"}
 BUILDER = {"llm": "LLM", "gwo": "GWO", "bo": "BO"}
 DS = {"inavwhu/playground00_outages_s0": "i2Nav-Robot playground00", "inavwhu/street00_outages_s0": "i2Nav-Robot street00",
-      "rig/carA_outages_s0": "Rig car A", "rig/carB_outages_s0": "Rig car B", "rig/carC_outages_s0": "Rig car C"}
+      "rig/carA_outages_s0": "Rig car A", "rig/carB_outages_s0": "Rig car B", "rig/carC_outages_s0": "Rig car C",
+      "ppc/nagoya_run1": "PPC nagoya_run1", "urbannav/odaiba_660_1241": "UrbanNav odaiba"}
 METRICS = [("rmse_heavy_15m", "15 m section"), ("rmse_outside", "Normal GPS"), ("rmse_recovery_30s", "30 s from the first fix after the outage"),
            ("rmse_outage", "Outage"), ("nis_over_dof", "NIS / dof")]
 # the benchmark (Table 1): every tuner's system at the three GPS sections; the 5 m section lies in the training
@@ -141,7 +142,7 @@ def finished_runs(root, seed="*"):
 def ablation_roots(root):
     """The ablation scenarios next to the main one (results[_smoke]/<scenario>/)."""
     sfx = next((f"_{m}" for m in C.NOISE_MODELS[1:] if root.name.endswith(f"_{m}")), "")   # white has no suffix
-    return {k: root.parent / (k + sfx) for k in ("initmode", "delta", "noslow", "onestep", "narrowq")}
+    return {k: root.parent / (k + sfx) for k in ("initmode", "delta", "noclose", "onestep", "narrowq")}
 
 
 # ------------------------------------------------------------------ tables
@@ -157,13 +158,15 @@ FULL, FULL_GWO, PLAIN = "Library + online update (llm)", "Library + online updat
 FULL_BO, PLAIN_BO = "Library + online update (bo)", "Static (bo)"
 THETA0 = "Baseline THETA0"
 DETECTOR_R = "Detector R (no tuning)"            # evaluate.DETECTOR_R
+UNTUNED = "Suite (no tuning)"                      # evaluate.UNTUNED
 SAGE_HUSA = "Sage-Husa (adaptive R)"             # evaluate.SAGE_HUSA
 # the five methods of the main comparison, in table order
 BENCH = [("Raw GPS", "Raw GPS"), (THETA0, "Default EKF (THETA0)"), (FULL_GWO, "GWO system"),
          (FULL_BO, "BO system"), (FULL, "LLM system")]
 # controls: the same tuners without the suite (one GPS-only tuned Q/R for the drive), and the detector's R alone
 CONTROLS = [(PLAIN, "GWO, one Q/R (no suite)"), (PLAIN_BO, "BO, one Q/R (no suite)"),
-            (DETECTOR_R, "Detector R, no tuning"), (SAGE_HUSA, "Sage-Husa adaptive R [3]")]
+            (DETECTOR_R, "Detector R, no tuning"), (UNTUNED, "Suite, no tuning"),
+            (SAGE_HUSA, "Sage-Husa adaptive R [3]")]
 LABEL = dict(BENCH + CONTROLS)
 # per-drive effects: (method, reference)
 PAIRS = ((FULL_GWO, THETA0), (FULL_BO, THETA0), (FULL, THETA0), (FULL, FULL_GWO), (FULL, FULL_BO),
@@ -214,7 +217,8 @@ def table_effects(met):
             for a, r in PAIRS:
                 lr = log_ratio(met, ds, a, r, col)
                 row[pair_name(a, r)] = reduction(lr) if len(lr) else "–"
-            out.append(row)
+            if set(list(row.values())[2:]) != {"–"}:
+                out.append(row)
     return pd.DataFrame(out)
 
 
@@ -266,8 +270,9 @@ def table_main(met, rows=None, cols=None):
             r = d[d.method == m]
             if r.empty:
                 continue
-            out.append({"Drive": DS.get(ds, ds), "Method": name,
-                        **{lab: mean_std(r[c]) if c in r else "–" for c, lab in cols}})
+            row = {lab: mean_std(r[c]) if c in r else "–" for c, lab in cols}
+            if set(row.values()) != {"–"}:             # a drive without these sections has no row
+                out.append({"Drive": DS.get(ds, ds), "Method": name, **row})
     return pd.DataFrame(out)
 
 
@@ -282,7 +287,7 @@ def table_ablation(met, roots, b):
                  f"Library, true condition ({b})"),
                 ("Initialization mode instead of offline build", "initmode", f"Library + online update ({b})"),
                 ("Displacement score instead of innovation score", "delta", f"Library + online update ({b})"),
-                ("Without the slow loop (long-coast re-rank)", "noslow", f"Library + online update ({b})"),
+                ("Best score wins (not the closest to THETA0 of the near-best)", "noclose", f"Library + online update ({b})"),
                 ("One-step score (no simulated dropouts)", "onestep", f"Library + online update ({b})"),
                 ("Q over THETA0 +- 1 decade (not +- 3)", "narrowq", f"Library + online update ({b})")]
     other = {k: load(r)[0] for k, r in roots.items() if r.exists()}
@@ -353,7 +358,7 @@ def table_llm(root):
 
 def table_tuner_cost(root):
     """What each tuner spent per run (library, static entry and online updates): candidates scored by the fast
-    score, coasting runs of the slow loop (and the LLM's coasting hints), and search wall-clock minutes."""
+    score, coasting runs (the LLM's coasting hints), and search wall-clock minutes."""
     out = []
     for run, ds, builders in finished_runs(root):
         for b in builders:
@@ -386,6 +391,8 @@ def table_detector(root):
     for run, ds, _ in finished_runs(root, FIG_SEED):
         tr, it = run / "traces.npz", run / "init_traces.npz"
         _, sections = D.load(D.draw_of(ds, FIG_SEED))
+        if not sections:                               # real GPS only: no true condition to compare with
+            continue
         z = np.load(tr)
         agree = np.mean(z["labels_detected"] == z["labels_true"])
         row = {"Drive": DS.get(ds, ds), "Agreement, test part": f"{100 * agree:.1f} %"}
@@ -450,6 +457,9 @@ def fig_onset(root, out, b):
     fig, axes = plt.subplots(1, len(runs), figsize=(7.0, 2.4), squeeze=False)
     for ax, (run, ds) in zip(axes[0], runs):
         data, sections = D.load(D.draw_of(ds, FIG_SEED))
+        if not sections:
+            ax.set_axis_off()
+            continue
         z = np.load(run / "traces.npz")
         t0 = sections[1]["t_start_s"]
         rel = z["t"] - t0
@@ -598,7 +608,7 @@ Figures 2, 4, 5 and 7 show one noise draw (the lowest reported, draw {seed}); fi
   drive, noise draw {seed}.
 - **Fig. 3 (fig3_headline)**: raw GPS, the default EKF (THETA0) and the GWO, BO and LLM systems: horizontal
   RMSE in the 15 m section, on normal GPS, in the 30 s from the first fix after the outage (recovery) and
-  during the outage; mean and standard deviation over the noise draws. Raw GPS has no fixes in the outage.
+  during the outage; mean and standard deviation over the noise draws. Raw GPS holds its last fix through the outage.
   Each panel has its own scale (the rig cars run without a motion model, so their outage errors are large).
 - **Fig. 4 (fig4_test_error)**: horizontal error over the test part, noise draw {seed}: the default EKF
   (THETA0) and the GWO, BO and LLM systems. Errors below 1 cm are off the axis. Means over all draws: Fig. 3.
@@ -616,8 +626,8 @@ Figures 2, 4, 5 and 7 show one noise draw (the lowest reported, draw {seed}); fi
 def table_wins(met, builders):
     """The headline question per drive and GPS section (descriptive, no test): does each full system beat both
     raw GPS and the default EKF (THETA0)? Mean RMSE over the draws, its reduction against each (positive = lower
-    error) and the number of draws on which it beats both. Raw GPS has no position during the outage, so there
-    the reference is the default EKF alone."""
+    error) and the number of draws on which it beats both. Raw GPS is scored at every truth sample, holding its last
+    fix through gaps and the outage."""
     out = []
     for ds in drives(met):
         d = met[met.dataset == ds]
@@ -665,7 +675,40 @@ def table_truth(met, mt, builders):
                 ratio = f"{f[1].mean() / f[0].mean():.2f}" if len(f[0]) and len(f[1]) else "–"
                 row.update({f"{BUILDER[bd]} GPS-only": mean_std(v[0]) + n, f"{BUILDER[bd]} truth": mean_std(v[1]) + n,
                             f"{BUILDER[bd]} truth/GPS": ratio})
-            out.append(row)
+            if set(list(row.values())[2:]) != {"–"}:
+                out.append(row)
+    return pd.DataFrame(out)
+
+
+NOISE_ROOTS = (("White", "main"), ("Student-t", "main_t3"), ("Gauss-Markov", "main_gm"), ("Ramp", "main_ramp"))
+
+
+def table_noise(root, builders):
+    """The benchmark over all four GPS error models (descriptive, no test): each full system's RMSE reduction against
+    the default EKF across the drives, per error model and pooled (a drive's mean log ratio over the models is one
+    unit), and the cells (drive x model) where the best system's mean beats raw GPS and the default EKF, next to the
+    same count for the suite on THETA0 with no tuning: the difference is what the tuned library adds."""
+    mets = {n: load(root.parent / r)[0] for n, r in NOISE_ROOTS if (root.parent / r).exists()}
+    mets = {n: m for n, m in mets.items() if not m.empty}
+    if len(mets) < 2:
+        return pd.DataFrame()
+    systems = [f"Library + online update ({b})" for b in builders]
+    out = []
+    for name, ms in [*((n, [m]) for n, m in mets.items()), ("All four" if len(mets) == 4 else "All", list(mets.values()))]:
+        for col, lab in BENCH_METRICS:
+            row, won, untuned, cells = {"Noise": name, "Section": lab}, 0, 0, 0
+            for b, s in zip(builders, systems):
+                per = [[v.mean() for m in ms if len(v := log_ratio(m, ds, s, THETA0, col))] for ds in drives(ms[0])]
+                row[f"{BUILDER[b]} system vs default EKF"] = reduction(np.array([np.mean(p) for p in per if p]))
+            for m in ms:
+                w = m.pivot_table(index="dataset", columns="method", values=col)
+                w = w[w[THETA0].notna()]
+                ref = w[["Raw GPS", THETA0]].min(axis=1)
+                won += int((w[systems].min(axis=1) < ref).sum())
+                untuned += int((w[UNTUNED] < ref).sum()) if UNTUNED in w else 0
+                cells += len(w)
+            out.append({**row, "Best system beats both": f"{won}/{cells}",
+                        "Suite, no tuning, beats both": f"{untuned}/{cells}"})
     return pd.DataFrame(out)
 
 
@@ -715,9 +758,10 @@ def main():
     md = ["# Q/R library: paper tables",
           f"Root: {root}; seeds {', '.join(str(int(x)) for x in sorted(met.seed.unique()))}; main builder {b}.", ""]
     wins, main_t, tests = table_wins(met, builders), table_main(met), table_tests(met)
+    noise = table_noise(root, builders) if root.name == "main" else pd.DataFrame()
     for name, title, df in (("wins", "Does each full system beat raw GPS and the default EKF (THETA0)? Mean RMSE (m) over the "
                                      "noise draws, reduction against each (+ = lower error), draws on which it beats "
-                                     "both (outage: the EKF alone, raw GPS has no fixes)", wins),
+                                     "both (raw GPS holds its last fix through gaps and the outage)", wins),
                             ("main", "Benchmark: the GWO, BO and LLM systems at the three GPS sections, horizontal RMSE (m), mean ± "
                                      "std over noise draws (the 5 m section is in the training part: in-sample)",
                              main_t),
@@ -728,6 +772,9 @@ def main():
                             ("tests", "Primary comparisons (named before the run): reduction across the 5 drives "
                                       "(each drive's mean over its draws), 95 % t-interval across drives, one-sample "
                                       "t-test across drives, Holm-adjusted over the 15 tests", tests),
+                            ("noise", "The benchmark over the four GPS error models: RMSE reduction against the "
+                                      "default EKF (positive = lower error), 95 % t-interval across drives, "
+                                      "descriptive", noise),
                             ("tuner_cost", "Search cost per run (library, one-Q/R entry and online updates)",
                              table_tuner_cost(root)),
                             ("ablation", f"Ablations ({BUILDER[b]} builder), test part RMSE (m)",
@@ -757,12 +804,17 @@ def main():
                   "never its truth), the unseen 15 m section and the outage (test part).", "",
                   "**Table 1. Benchmark: GWO, BO and LLM systems at 5 m, 15 m and the outage.**", "", main_t.to_markdown(index=False), "",
                   "**Table 2. Does each system beat raw GPS and the default EKF (THETA0)?** Descriptive, no test. Mean RMSE over the draws, "
-                  "reduction against each (+ = lower error), draws on which it beats both (outage: the EKF alone, "
-                  "raw GPS has no fixes).", "", wins.to_markdown(index=False), "",
+                  "reduction against each (+ = lower error), draws on which it beats both (raw GPS holds its last fix "
+                  "through gaps and the outage).", "", wins.to_markdown(index=False), "",
                   "**Table 3. Primary tests** (named before the run): RMSE reduction across the drives (each "
                   "drive's geometric mean over its draws; positive = lower error), 95 % t-interval, one-sample "
                   "t-test across drives, Holm-adjusted over the family.", "",
                   tests.to_markdown(index=False) if not tests.empty else "(fewer than two drives)", "",
+                  *(["**Table 4. All four GPS error models** (Section 4.3). Descriptive, no test. RMSE reduction against "
+                     "the default EKF across the drives (positive = lower error), 95 % t-interval; pooled rows average "
+                     "each drive over the models first. Last column: drive x model cells where the best system's mean "
+                     "beats both raw GPS and the default EKF.", "", noise.to_markdown(index=False), ""]
+                    if not noise.empty else []),
                   "Per-drive effects, controls, ablations, tuner and LLM cost, detector: "
                   "`results/main/paper/tables/all.md`.", ""]
         for name, cap in (("fig2_detector", "Fig. 2. Detected GPS condition against the true sections"),

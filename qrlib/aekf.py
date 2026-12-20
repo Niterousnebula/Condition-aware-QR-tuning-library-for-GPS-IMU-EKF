@@ -235,6 +235,8 @@ def update(S, x, P, z, R, has_fix, t_now, t_last, gate, p_fix=None):
         d = torch.linalg.vector_norm(z[:, 0:2] - p_fix, dim=1)
         plausible = d <= S.gate_vmax * (t_now - t_last) + C.GATE_MARGIN
         use = use & plausible
+    elif gate == "innovation":                          # the drift gate's reference filter (runner.gps_drift)
+        use = use & (torch.linalg.vector_norm(y[:, 0:2], dim=1) <= C.DRIFT_MARGIN + C.DRIFT_RATE * (t_now - t_last))
     x = torch.where(use.view(B, 1), x_new, x)
     P = torch.where(use.view(B, 1, 1), P_new, P)
     t_last = torch.where(use, t_now, t_last)

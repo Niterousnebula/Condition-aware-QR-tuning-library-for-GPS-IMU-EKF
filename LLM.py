@@ -80,7 +80,7 @@ class Proposer:
     LLM_TEMP_END over the rounds and the prompt asks for bold moves early and small steps late; (3) a trust
     region in the later rounds (after LLM_TR_START of the rounds): the box shrinks around the best setting by
     LLM_TR_SHRINK per round, the model proposes inside it, and LLM_TR_LOCAL_SHARE of the round's budget are
-    local Gaussian steps inside it; (4) the slow loop's coasting drift of the best candidates is shown next to
+    local Gaussian steps inside it; (4) the coasting drift of the best candidates is shown next to
     their score (build.search fills h["coast"]), so the model weighs outages as well as the GPS score;
     (5) a wide start: cfg.WIDE_START of round 1 is a Latin hypercube over the whole box, as BO's first round,
     since the seeds alone (THETA0 and the library entries) kept the model's proposals near THETA0."""

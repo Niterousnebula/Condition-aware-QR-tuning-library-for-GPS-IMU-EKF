@@ -24,12 +24,19 @@ def load(dataset):
     """data dict (ekf.load_data) plus its degraded sections [{kind, sigma_h_m, t_start_s, t_end_s}, ...]."""
     data = ekf.load_data(dataset)
     meta = json.loads((ekf.data.PROCESSED_DIR / dataset / "meta.json").read_text())
-    sections = [dict(s) for s in meta["gps_sections"]["sections"]]
+    sections = [dict(s) for s in meta.get("gps_sections", {}).get("sections", [])]   # [] for a real-GPS-only drive
     return data, sections
 
 
-def t_split(sections):
-    """The train/test split time: the training part holds normal GPS and the 5 m section, the test part the rest."""
+def t_split(sections, data):
+    """The train/test split time: the training part holds normal GPS and the 5 m section, the test part the rest.
+    A drive without sections (real GPS only) splits at C.SPLIT_FRAC of its IMU time."""
+    if not sections:                                   # nearest fix to C.SPLIT_FRAC of the drive whose 30 s
+        t, tg = data["t_imu"], data["t_gps"]           # either side have no real GPS gap over 5 s, so the
+        target = t[0] + C.SPLIT_FRAC * (t[-1] - t[0])  # test part never starts while the filter coasts
+        gap = np.diff(tg) > 5.0
+        ok = [i for i in range(len(tg)) if not gap[(tg[:-1] >= tg[i] - 30) & (tg[:-1] < tg[i] + 30)].any()]
+        return float(tg[min(ok, key=lambda i: abs(tg[i] - target))]) if ok else float(target)
     a, b = sections[C.SPLIT_AFTER_SECTION], sections[C.SPLIT_AFTER_SECTION + 1]
     return float(0.5 * (a["t_end_s"] + b["t_start_s"]))
 

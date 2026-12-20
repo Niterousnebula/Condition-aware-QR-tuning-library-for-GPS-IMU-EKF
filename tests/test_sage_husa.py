@@ -16,7 +16,7 @@ from qrlib import data as D, evaluate as E, runner  # noqa: E402
 
 def main():
     data, sections = D.load("eth_outages_s0")
-    drive = runner.Drive(data, D.t_split(sections), device="cpu")
+    drive = runner.Drive(data, D.t_split(sections, data), device="cpu")
     n0, n1 = (drive.step(t) for t in (sections[1]["t_start_s"] - 1, sections[1]["t_end_s"]))
     table = lambda n: np.repeat(drive.theta0[None, None], n, 1)
     continuous = lambda s_to: runner.run_test(drive, runner.initial_state(drive), table(s_to // drive.decide + 1),

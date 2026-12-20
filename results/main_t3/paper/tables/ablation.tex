@@ -1,0 +1,31 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Drive & Variant & 15 m section & Normal GPS & 30 s from the first fix after the outage & Outage & Draws \\
+\midrule
+i2Nav-Robot playground00 & Full LLM system & 3.27 $\pm$ 0.76 & 1.35 $\pm$ 0.03 & 1.48 & 1.78 $\pm$ 0.26 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot playground00 & Without online update & 3.81 $\pm$ 0.84 & 1.36 $\pm$ 0.03 & 1.48 & 1.78 $\pm$ 0.30 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot playground00 & One Q/R for the whole drive (no library, no online update) & 6.27 $\pm$ 1.48 & 1.56 $\pm$ 0.29 & 1.44 $\pm$ 0.03 & 2.59 $\pm$ 0.70 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot playground00 & Without plausibility filter (no online update) & 27.37 $\pm$ 25.93 & 2.36 $\pm$ 1.25 & 1.49 $\pm$ 0.01 & 3.18 $\pm$ 2.53 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot playground00 & True condition instead of detector (no online update; upper bound) & 3.78 $\pm$ 0.87 & 1.34 $\pm$ 0.01 & 1.48 & 1.76 $\pm$ 0.28 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot street00 & Full LLM system & 2.14 $\pm$ 0.54 & 1.23 $\pm$ 0.06 & 0.89 $\pm$ 0.01 & 1.43 $\pm$ 0.64 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot street00 & Without online update & 2.77 $\pm$ 0.37 & 1.25 $\pm$ 0.09 & 0.89 $\pm$ 0.01 & 1.43 $\pm$ 0.65 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot street00 & One Q/R for the whole drive (no library, no online update) & 4.40 $\pm$ 0.87 & 1.30 $\pm$ 0.13 & 0.94 $\pm$ 0.04 & 1.96 $\pm$ 0.36 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot street00 & Without plausibility filter (no online update) & 29.31 $\pm$ 12.55 & 2.37 $\pm$ 1.33 & 1.02 $\pm$ 0.25 & 53.67 $\pm$ 46.76 & 21, 22, 23, 24, 25 \\
+i2Nav-Robot street00 & True condition instead of detector (no online update; upper bound) & 2.74 $\pm$ 0.50 & 1.23 $\pm$ 0.05 & 0.89 $\pm$ 0.01 & 1.42 $\pm$ 0.66 & 21, 22, 23, 24, 25 \\
+Rig car A & Full LLM system & 17.68 $\pm$ 2.08 & 10.61 $\pm$ 1.00 & 2.85 $\pm$ 0.07 & 313.81 $\pm$ 111.95 & 21, 22, 23, 24, 25 \\
+Rig car A & Without online update & 16.76 $\pm$ 1.64 & 10.28 $\pm$ 0.94 & 2.85 $\pm$ 0.07 & 320.01 $\pm$ 112.53 & 21, 22, 23, 24, 25 \\
+Rig car A & One Q/R for the whole drive (no library, no online update) & 16.14 $\pm$ 5.98 & 11.17 $\pm$ 5.75 & 3.06 $\pm$ 0.23 & 266.26 $\pm$ 107.58 & 21, 22, 23, 24, 25 \\
+Rig car A & Without plausibility filter (no online update) & 16.26 $\pm$ 2.24 & 9.62 $\pm$ 1.75 & 2.85 $\pm$ 0.06 & 345.05 $\pm$ 145.48 & 21, 22, 23, 24, 25 \\
+Rig car A & True condition instead of detector (no online update; upper bound) & 16.83 $\pm$ 3.05 & 9.49 $\pm$ 0.85 & 2.84 $\pm$ 0.05 & 287.77 $\pm$ 153.49 & 21, 22, 23, 24, 25 \\
+Rig car B & Full LLM system & 10.56 $\pm$ 4.06 & 8.33 $\pm$ 1.25 & 4.91 $\pm$ 2.08 & 369.08 $\pm$ 187.97 & 21, 22, 23, 24, 25 \\
+Rig car B & Without online update & 10.89 $\pm$ 3.68 & 8.34 $\pm$ 1.28 & 4.89 $\pm$ 1.99 & 382.03 $\pm$ 201.58 & 21, 22, 23, 24, 25 \\
+Rig car B & One Q/R for the whole drive (no library, no online update) & 9.75 $\pm$ 2.64 & 8.14 $\pm$ 1.37 & 5.23 $\pm$ 1.64 & 337.50 $\pm$ 134.98 & 21, 22, 23, 24, 25 \\
+Rig car B & Without plausibility filter (no online update) & 11.77 $\pm$ 4.12 & 7.49 $\pm$ 1.50 & 4.81 $\pm$ 2.32 & 271.80 $\pm$ 199.85 & 21, 22, 23, 24, 25 \\
+Rig car B & True condition instead of detector (no online update; upper bound) & 8.98 $\pm$ 1.86 & 8.70 $\pm$ 1.66 & 4.97 $\pm$ 2.20 & 368.07 $\pm$ 172.85 & 21, 22, 23, 24, 25 \\
+Rig car C & Full LLM system & 10.42 $\pm$ 3.99 & 7.54 $\pm$ 1.19 & 5.37 $\pm$ 1.67 & 453.20 $\pm$ 163.55 & 21, 22, 23, 24, 25 \\
+Rig car C & Without online update & 10.02 $\pm$ 3.33 & 7.58 $\pm$ 1.10 & 5.36 $\pm$ 1.67 & 451.12 $\pm$ 162.94 & 21, 22, 23, 24, 25 \\
+Rig car C & One Q/R for the whole drive (no library, no online update) & 7.68 $\pm$ 0.80 & 7.83 $\pm$ 1.10 & 6.21 $\pm$ 1.26 & 397.78 $\pm$ 286.89 & 21, 22, 23, 24, 25 \\
+Rig car C & Without plausibility filter (no online update) & 11.53 $\pm$ 7.84 & 7.14 $\pm$ 1.45 & 5.45 $\pm$ 1.56 & 491.31 $\pm$ 114.47 & 21, 22, 23, 24, 25 \\
+Rig car C & True condition instead of detector (no online update; upper bound) & 9.92 $\pm$ 2.45 & 8.06 $\pm$ 1.46 & 5.40 $\pm$ 1.60 & 477.22 $\pm$ 162.48 & 21, 22, 23, 24, 25 \\
+\bottomrule
+\end{tabular}

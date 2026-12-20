@@ -1,0 +1,125 @@
+=== seed 21
+D:\BTP2 EKF\qrlib\aekf.py:42: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+  T = lambda a: torch.as_tensor(np.asarray(a, dtype=float), dtype=DTYPE, device=dev)
+=== urbannav/odaiba_660_1241: split at 271 s (step 13547 of 29045), decision every 50 IMU steps; library: initialization mode
+  reference run over the training part: 7 s
+  llm init: 'nominal' window 1 done at t = 30 s, tuning on 1 window(s)
+    nominal   llm    round 1: best 1.055  (LLM parsed 4/4)
+    nominal   llm    round 2: best 0.983  (LLM parsed 4/4)
+  llm init: 'nominal' window 2 done at t = 60 s, tuning on 2 window(s)
+    nominal   llm    round 1: best 2.138  (LLM parsed 4/4)
+    nominal   llm    round 2: best 1.841  (LLM parsed 4/4)
+    nominal   slow loop: 2 near-best candidates, coasting error 8.11 -> 3.25 m (pick 2 by fast score, fast score +3.0 %)
+  llm init: 'moderate' window 1 done at t = 197 s, tuning on 1 window(s)
+    moderate  llm    round 1: best 11.181  (LLM parsed 4/4)
+    moderate  llm    round 2: best 10.869  (LLM parsed 4/4)
+  llm initialization mode: 3 tunings, 83 s
+  llm: static, 9 window(s)
+    all (one setting for the whole drive) llm    round 1: best 5.342  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 2: best 5.342  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 3: best 5.250  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 4: best 5.250  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 5: best 5.250  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 6: best 5.250  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 7: best 5.219  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 8: best 5.212  (LLM parsed 4/4)
+    all (one setting for the whole drive) slow loop: 8 near-best candidates, coasting error 106.70 -> 94.23 m (pick 8 by fast score, fast score +1.9 %)
+  llm library: nominal 1.895 (THETA0 9.164), moderate 10.869 (THETA0 15.812); static 5.312
+  test part, 5 fixed methods: 16 s
+  Library + online update (llm): 11 s, 0 new entries
+                   method  train_rmse_all  train_rmse_moderate_5m  train_rmse_moderate_5m_first10s  train_rmse_outside  tunings
+                   THETA0            7.73                     NaN                              NaN                7.73      NaN
+Initialization mode (llm)            8.28                     NaN                              NaN                8.28        3
+                               method  rmse_all  rmse_heavy_15m  rmse_outage  rmse_recovery_30s  rmse_outside  nis_over_dof  switches  online_entries  rmse_moderate_5m
+                              Raw GPS      3.19             NaN          NaN                NaN          3.19           NaN       NaN             NaN               NaN
+                      Baseline THETA0      2.92             NaN          NaN                NaN          2.92         0.582         0             NaN               NaN
+               Sage-Husa (adaptive R)      2.65             NaN          NaN                NaN          2.65         0.905         0             NaN               NaN
+               Detector R (no tuning)      2.95             NaN          NaN                NaN          2.95          0.58         9             NaN               NaN
+                         Static (llm)      2.74             NaN          NaN                NaN          2.74            14         0             NaN               NaN
+                        Library (llm)      3.06             NaN          NaN                NaN          3.06          5.35         5             NaN               NaN
+        Library, true condition (llm)      3.05             NaN          NaN                NaN          3.05          4.24         0             NaN               NaN
+Library, no plausibility filter (llm)       3.5             NaN          NaN                NaN           3.5          8.34         5             NaN               NaN
+        Library + online update (llm)      3.06             NaN          NaN                NaN          3.06          5.35       NaN               0               NaN
+  done in 4.8 min
+=== seed 22
+=== urbannav/odaiba_660_1241: split at 271 s (step 13547 of 29045), decision every 50 IMU steps; library: initialization mode
+  reference run over the training part: 10 s
+  llm init: 'nominal' window 1 done at t = 30 s, tuning on 1 window(s)
+    nominal   llm    round 1: best 1.087  (LLM parsed 4/4)
+    nominal   llm    round 2: best 1.064  (LLM parsed 4/4)
+  llm init: 'nominal' window 2 done at t = 60 s, tuning on 2 window(s)
+    nominal   llm    round 1: best 1.517  (LLM parsed 4/4)
+    nominal   llm    round 2: best 1.462  (LLM parsed 4/4)
+    nominal   slow loop: 8 near-best candidates, coasting error 2.50 -> 2.50 m (pick 1 by fast score, fast score +0.0 %)
+  llm init: 'moderate' window 1 done at t = 197 s, tuning on 1 window(s)
+    moderate  llm    round 1: best 20.165  (LLM parsed 4/4)
+    moderate  llm    round 2: best 19.962  (LLM parsed 4/4)
+  llm initialization mode: 3 tunings, 88 s
+  llm: static, 9 window(s)
+    all (one setting for the whole drive) llm    round 1: best 6.225  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 2: best 6.225  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 3: best 6.225  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 4: best 6.225  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 5: best 5.923  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 6: best 5.892  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 7: best 5.824  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 8: best 5.780  (LLM parsed 4/4)
+    all (one setting for the whole drive) slow loop: 8 near-best candidates, coasting error 193.81 -> 178.73 m (pick 7 by fast score, fast score +3.6 %)
+  llm library: nominal 1.462 (THETA0 9.164), moderate 19.962 (THETA0 37.539); static 5.987
+  test part, 5 fixed methods: 13 s
+  Library + online update (llm): 11 s, 0 new entries
+                   method  train_rmse_all  train_rmse_moderate_5m  train_rmse_moderate_5m_first10s  train_rmse_outside  tunings
+                   THETA0            7.73                     NaN                              NaN                7.73      NaN
+Initialization mode (llm)            22.9                     NaN                              NaN                22.9        3
+                               method  rmse_all  rmse_heavy_15m  rmse_outage  rmse_recovery_30s  rmse_outside  nis_over_dof  switches  online_entries  rmse_moderate_5m
+                              Raw GPS      3.19             NaN          NaN                NaN          3.19           NaN       NaN             NaN               NaN
+                      Baseline THETA0      2.92             NaN          NaN                NaN          2.92         0.582         0             NaN               NaN
+               Sage-Husa (adaptive R)      2.65             NaN          NaN                NaN          2.65         0.905         0             NaN               NaN
+               Detector R (no tuning)      2.95             NaN          NaN                NaN          2.95          0.58         9             NaN               NaN
+                         Static (llm)      2.58             NaN          NaN                NaN          2.58         0.908         0             NaN               NaN
+                        Library (llm)      3.41             NaN          NaN                NaN          3.41          83.9         5             NaN               NaN
+        Library, true condition (llm)      2.95             NaN          NaN                NaN          2.95          80.1         0             NaN               NaN
+Library, no plausibility filter (llm)      3.18             NaN          NaN                NaN          3.18          97.1         5             NaN               NaN
+        Library + online update (llm)      3.41             NaN          NaN                NaN          3.41          83.9       NaN               0               NaN
+  done in 5.1 min
+=== seed 23
+=== urbannav/odaiba_660_1241: split at 271 s (step 13547 of 29045), decision every 50 IMU steps; library: initialization mode
+  reference run over the training part: 10 s
+  llm init: 'nominal' window 1 done at t = 30 s, tuning on 1 window(s)
+    nominal   llm    round 1: best 1.007  (LLM parsed 4/4)
+    nominal   llm    round 2: best 1.001  (LLM parsed 4/4)
+  llm init: 'nominal' window 2 done at t = 60 s, tuning on 2 window(s)
+    nominal   llm    round 1: best 2.556  (LLM parsed 4/4)
+    nominal   llm    round 2: best 2.501  (LLM parsed 4/4)
+    nominal   slow loop: 7 near-best candidates, coasting error 4.64 -> 4.59 m (pick 5 by fast score, fast score +2.9 %)
+  llm init: 'moderate' window 1 done at t = 197 s, tuning on 1 window(s)
+    moderate  llm    round 1: best 10.048  (LLM parsed 4/4)
+    moderate  llm    round 2: best 9.767  (LLM parsed 4/4)
+  llm initialization mode: 3 tunings, 95 s
+  llm: static, 9 window(s)
+    all (one setting for the whole drive) llm    round 1: best 6.467  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 2: best 5.797  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 3: best 5.797  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 4: best 5.421  (LLM parsed 8/8)
+    all (one setting for the whole drive) llm    round 5: best 5.421  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 6: best 5.412  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 7: best 5.395  (LLM parsed 4/4)
+    all (one setting for the whole drive) llm    round 8: best 5.394  (LLM parsed 4/4)
+    all (one setting for the whole drive) slow loop: 8 near-best candidates, coasting error 113.11 -> 110.84 m (pick 4 by fast score, fast score +0.9 %)
+  llm library: nominal 2.573 (THETA0 9.164), moderate 9.767 (THETA0 10.877); static 5.442
+  test part, 5 fixed methods: 12 s
+  Library + online update (llm): 8 s, 0 new entries
+                   method  train_rmse_all  train_rmse_moderate_5m  train_rmse_moderate_5m_first10s  train_rmse_outside  tunings
+                   THETA0            7.73                     NaN                              NaN                7.73      NaN
+Initialization mode (llm)            11.7                     NaN                              NaN                11.7        3
+                               method  rmse_all  rmse_heavy_15m  rmse_outage  rmse_recovery_30s  rmse_outside  nis_over_dof  switches  online_entries  rmse_moderate_5m
+                              Raw GPS      3.19             NaN          NaN                NaN          3.19           NaN       NaN             NaN               NaN
+                      Baseline THETA0      2.92             NaN          NaN                NaN          2.92         0.582         0             NaN               NaN
+               Sage-Husa (adaptive R)      2.65             NaN          NaN                NaN          2.65         0.905         0             NaN               NaN
+               Detector R (no tuning)      2.95             NaN          NaN                NaN          2.95          0.58         9             NaN               NaN
+                         Static (llm)      2.79             NaN          NaN                NaN          2.79           4.3         0             NaN               NaN
+                        Library (llm)      4.76             NaN          NaN                NaN          4.76          11.4         5             NaN               NaN
+        Library, true condition (llm)      5.03             NaN          NaN                NaN          5.03          5.72         0             NaN               NaN
+Library, no plausibility filter (llm)      4.49             NaN          NaN                NaN          4.49          20.8         5             NaN               NaN
+        Library + online update (llm)      4.76             NaN          NaN                NaN          4.76          11.4       NaN               0               NaN
+  done in 5.2 min

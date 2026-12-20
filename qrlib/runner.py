@@ -29,6 +29,8 @@ class Drive:
 
     def _z_jump(self, data):
         jumps = D.fix_jumps(data)                                     # per fix, from GPS only
+        if "drift" in data:                                           # the drift gate (gps_drift)
+            jumps = np.maximum(jumps, data["drift"] * np.sqrt(C.DRIFT_TAU / D.nominal_dt(data)))
         zi = self.S.zi
         return torch.as_tensor(np.where(zi >= 0, jumps[np.maximum(zi, 0)], 0.0), dtype=DT, device=self.S.device)
 
@@ -154,7 +156,7 @@ def score_many(drive, reqs):
 
 @torch.no_grad()
 def slow_score_candidates(drive, thetas, windows, states, jump_max=None, s_max=None):
-    """The slow loop's GPS-only coasting score. From each window's start the filter runs SLOW_ON_S with GPS, then
+    """The GPS-only coasting score shown to the LLM. From each window's start the filter runs SLOW_ON_S with GPS, then
     SLOW_GAP_S with every fix hidden (IMU, plus the motion model on ground vehicles), and is scored by the RMS of
     |z - p_pred| over the fixes of the next SLOW_EVAL_S: how far it drifted while coasting. Windows whose horizon
     would pass s_max (the training part's end) are left out. Returns scores (K,), or None if no window fits."""
@@ -452,6 +454,20 @@ def tables_for(drive, active, library, n_dec):
 def jumps_for(active):
     """The jump gate's limit at each decision, from the condition the library follows."""
     return np.array([D.jump_limit(lab) for lab in active])
+
+
+@torch.no_grad()
+def gps_drift(drive):
+    """Each fix's horizontal distance (m) from the drift gate's reference filter (C.DRIFT_R), run from the drive
+    start; 0 for a fix it never saw or once it failed."""
+    th = np.array(drive.theta0)
+    th[4:6] += C.DRIFT_R
+    st = initial_state(drive)
+    out = aekf.rollout(drive.S, [0], st["x"], st["P"], drive.S.n - 1, *aekf.base_logs(th, 1, drive.S.device),
+                       gate="innovation", t_last0=st["t_last"], keep_innov=True)
+    d = np.zeros(len(drive.data["t_gps"]))
+    d[drive.S.zi[drive.S.zi >= 0]] = [float(e[1]) if bool(e[2]) else 0.0 for e in out["innov_log"]]
+    return d
 
 
 def cat_states(states):

@@ -1,0 +1,29 @@
+## Ablations (LLM builder), test part RMSE (m)
+
+| Drive                    | Variant                                                            | 15 m section   | Normal GPS   | 30 s from the first fix after the outage   | Outage          | Draws              |
+|:-------------------------|:-------------------------------------------------------------------|:---------------|:-------------|:-------------------------------------------|:----------------|:-------------------|
+| i2Nav-Robot playground00 | Full LLM system                                                    | 3.27 ± 0.76    | 1.35 ± 0.03  | 1.48                                       | 1.78 ± 0.26     | 21, 22, 23, 24, 25 |
+| i2Nav-Robot playground00 | Without online update                                              | 3.81 ± 0.84    | 1.36 ± 0.03  | 1.48                                       | 1.78 ± 0.30     | 21, 22, 23, 24, 25 |
+| i2Nav-Robot playground00 | One Q/R for the whole drive (no library, no online update)         | 6.27 ± 1.48    | 1.56 ± 0.29  | 1.44 ± 0.03                                | 2.59 ± 0.70     | 21, 22, 23, 24, 25 |
+| i2Nav-Robot playground00 | Without plausibility filter (no online update)                     | 27.37 ± 25.93  | 2.36 ± 1.25  | 1.49 ± 0.01                                | 3.18 ± 2.53     | 21, 22, 23, 24, 25 |
+| i2Nav-Robot playground00 | True condition instead of detector (no online update; upper bound) | 3.78 ± 0.87    | 1.34 ± 0.01  | 1.48                                       | 1.76 ± 0.28     | 21, 22, 23, 24, 25 |
+| i2Nav-Robot street00     | Full LLM system                                                    | 2.14 ± 0.54    | 1.23 ± 0.06  | 0.89 ± 0.01                                | 1.43 ± 0.64     | 21, 22, 23, 24, 25 |
+| i2Nav-Robot street00     | Without online update                                              | 2.77 ± 0.37    | 1.25 ± 0.09  | 0.89 ± 0.01                                | 1.43 ± 0.65     | 21, 22, 23, 24, 25 |
+| i2Nav-Robot street00     | One Q/R for the whole drive (no library, no online update)         | 4.40 ± 0.87    | 1.30 ± 0.13  | 0.94 ± 0.04                                | 1.96 ± 0.36     | 21, 22, 23, 24, 25 |
+| i2Nav-Robot street00     | Without plausibility filter (no online update)                     | 29.31 ± 12.55  | 2.37 ± 1.33  | 1.02 ± 0.25                                | 53.67 ± 46.76   | 21, 22, 23, 24, 25 |
+| i2Nav-Robot street00     | True condition instead of detector (no online update; upper bound) | 2.74 ± 0.50    | 1.23 ± 0.05  | 0.89 ± 0.01                                | 1.42 ± 0.66     | 21, 22, 23, 24, 25 |
+| Rig car A                | Full LLM system                                                    | 17.68 ± 2.08   | 10.61 ± 1.00 | 2.85 ± 0.07                                | 313.81 ± 111.95 | 21, 22, 23, 24, 25 |
+| Rig car A                | Without online update                                              | 16.76 ± 1.64   | 10.28 ± 0.94 | 2.85 ± 0.07                                | 320.01 ± 112.53 | 21, 22, 23, 24, 25 |
+| Rig car A                | One Q/R for the whole drive (no library, no online update)         | 16.14 ± 5.98   | 11.17 ± 5.75 | 3.06 ± 0.23                                | 266.26 ± 107.58 | 21, 22, 23, 24, 25 |
+| Rig car A                | Without plausibility filter (no online update)                     | 16.26 ± 2.24   | 9.62 ± 1.75  | 2.85 ± 0.06                                | 345.05 ± 145.48 | 21, 22, 23, 24, 25 |
+| Rig car A                | True condition instead of detector (no online update; upper bound) | 16.83 ± 3.05   | 9.49 ± 0.85  | 2.84 ± 0.05                                | 287.77 ± 153.49 | 21, 22, 23, 24, 25 |
+| Rig car B                | Full LLM system                                                    | 10.56 ± 4.06   | 8.33 ± 1.25  | 4.91 ± 2.08                                | 369.08 ± 187.97 | 21, 22, 23, 24, 25 |
+| Rig car B                | Without online update                                              | 10.89 ± 3.68   | 8.34 ± 1.28  | 4.89 ± 1.99                                | 382.03 ± 201.58 | 21, 22, 23, 24, 25 |
+| Rig car B                | One Q/R for the whole drive (no library, no online update)         | 9.75 ± 2.64    | 8.14 ± 1.37  | 5.23 ± 1.64                                | 337.50 ± 134.98 | 21, 22, 23, 24, 25 |
+| Rig car B                | Without plausibility filter (no online update)                     | 11.77 ± 4.12   | 7.49 ± 1.50  | 4.81 ± 2.32                                | 271.80 ± 199.85 | 21, 22, 23, 24, 25 |
+| Rig car B                | True condition instead of detector (no online update; upper bound) | 8.98 ± 1.86    | 8.70 ± 1.66  | 4.97 ± 2.20                                | 368.07 ± 172.85 | 21, 22, 23, 24, 25 |
+| Rig car C                | Full LLM system                                                    | 10.42 ± 3.99   | 7.54 ± 1.19  | 5.37 ± 1.67                                | 453.20 ± 163.55 | 21, 22, 23, 24, 25 |
+| Rig car C                | Without online update                                              | 10.02 ± 3.33   | 7.58 ± 1.10  | 5.36 ± 1.67                                | 451.12 ± 162.94 | 21, 22, 23, 24, 25 |
+| Rig car C                | One Q/R for the whole drive (no library, no online update)         | 7.68 ± 0.80    | 7.83 ± 1.10  | 6.21 ± 1.26                                | 397.78 ± 286.89 | 21, 22, 23, 24, 25 |
+| Rig car C                | Without plausibility filter (no online update)                     | 11.53 ± 7.84   | 7.14 ± 1.45  | 5.45 ± 1.56                                | 491.31 ± 114.47 | 21, 22, 23, 24, 25 |
+| Rig car C                | True condition instead of detector (no online update; upper bound) | 9.92 ± 2.45    | 8.06 ± 1.46  | 5.40 ± 1.60                                | 477.22 ± 162.48 | 21, 22, 23, 24, 25 |

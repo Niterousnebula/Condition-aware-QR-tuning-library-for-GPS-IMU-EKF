@@ -27,7 +27,7 @@
   ],
   "gnss": "GGA position + RMC speed/course, one fix every 2 s; vu is NaN; hdop and sats kept",
   "gnss_fixes_raw": 276,
-  "gnss_fixes_dropped": 1,
+  "gnss_fixes_dropped": 0,
   "gnss_fix_time": {
     "method": "fixes at their GPS UTC; board clock shifted onto it by the fastest 5 % of the GGA arrival delays (the board clock agrees with the laptop's within about 10 ppm, so no rate correction)",
     "delay_first_minute_min_s": -0.009999249996326398,
@@ -35,9 +35,9 @@
     "delay_std_s": 0.09095299638816529
   },
   "gps_origin_lat_lon_alt": [
-    28.583901,
-    77.3065375,
-    152.5
+    28.583928,
+    77.3065062,
+    150.5
   ],
   "gps_origin_method": "first fix (the car is already moving)",
   "gt_source": "centre line of the OpenStreetMap road followed (data_pipeline/osm_truth.py), interpolated at 10 Hz: position across the road from the map, along the road from the GPS fixes and the Doppler speed; u is the GPS altitude smoothed over 10 s, not a truth",
@@ -51,19 +51,19 @@
     ],
     "matched_ways": 27,
     "off_network_jumps": 0,
-    "path_length_m": 6732.400340971597,
-    "doppler_distance_m": 6714.54,
-    "gps_vs_truth_rmse_h_m": 6.556800994136659,
-    "gps_vs_truth_max_h_m": 26.983433212097555,
-    "fix_to_road_rmse_m": 6.485851872580228,
-    "along_track_correction_rms_m": 0.9951373119967616
+    "path_length_m": 6736.5857017037,
+    "doppler_distance_m": 6714.61568792,
+    "gps_vs_truth_rmse_h_m": 6.489066941487501,
+    "gps_vs_truth_max_h_m": 26.983348881047185,
+    "fix_to_road_rmse_m": 6.4688662916672985,
+    "along_track_correction_rms_m": 0.4961039513247049
   },
   "osm_attribution": "Road data (c) OpenStreetMap contributors, ODbL",
   "t0_source_s": 44473.92756875,
   "imu_samples": 54295,
   "imu_dropped_invalid": 0,
   "imu_dropped_outside_kept_segment": 0,
-  "imu_duration_s": 542.0034050000031,
+  "imu_duration_s": 542.0000559999971,
   "imu_rate_hz": 100.17028952944176,
   "imu_max_gap_s": 0.009998000001360197,
   "units": {
@@ -97,5 +97,6 @@
   "start_trim": {
     "cut_s": 10.0,
     "note": "the first 10 s removed (the car was already moving and turned at 17 deg/s in its first 5 s; 10-18 s is straight at a steady ~7.8 m/s); times rebased to the first kept IMU sample, ENU origin unchanged; originals in untrimmed/"
-  }
+  },
+  "gps_speed": "each fix's own RMC sentence (fix_rig_speed.py)"
 }

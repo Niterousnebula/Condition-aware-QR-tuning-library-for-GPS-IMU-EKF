@@ -1,0 +1,67 @@
+{
+  "id": "urbannav/odaiba_660_1241",
+  "label": "UrbanNav Tokyo odaiba (car; IMU 50 Hz, RTKLIB SPP 1 Hz, truth Applanix POS LV620), 660-1241 s",
+  "source_folder": "raw_data/urbannav/odaiba",
+  "time_base": "GPS seconds since 1980-01-06 (before the rebase to the first IMU sample)",
+  "imu": "Tamagawa-seiki TAG264, 50 Hz",
+  "imu_frame": "x forward, y left, z up: the logged x forward, y right, z down frame turned 180 deg about x (y and z negated) for this filter",
+  "gnss": "u-blox F9P; fixes from RTKLIB single point (std_e/std_n/std_u are RTKLIB's sigmas)",
+  "gnss_spp": {
+    "method": "RTKLIB 2.4.3 b34 rnx2rtkp, single point (pseudorange + Doppler), options {'pos1-posmode': 'single', 'pos1-navsys': 61, 'pos1-elmask': 15, 'pos1-ionoopt': 'brdc', 'pos1-tropopt': 'saas', 'pos1-posopt5': 'on', 'out-outvel': 'on', 'out-solformat': 'llh', 'out-timesys': 'gpst', 'out-timeform': 'hms'}, one fix every 1 s",
+    "rinex_obs": "rover_ublox.obs",
+    "rinex_nav": "base.nav",
+    "fixes": 902
+  },
+  "gt_source": "Applanix POS LV620 reference.csv (RTK GNSS/INS), 10 Hz, position and ENU velocity",
+  "gps_origin_lat_lon_alt": [
+    35.62931853,
+    139.78712595,
+    44.6995
+  ],
+  "gps_origin_method": "first ground-truth sample",
+  "crop_s": [
+    660.0,
+    1241.0
+  ],
+  "crop": "660-1241 s from the first IMU sample of odaiba (CROPS in urbannav.py)",
+  "t0_source_s": 1229227635.019718,
+  "imu_samples": 29045,
+  "imu_dropped_invalid": 0,
+  "imu_dropped_outside_kept_segment": 0,
+  "imu_duration_s": 580.9771630764008,
+  "imu_rate_hz": 49.99230026579578,
+  "imu_max_gap_s": 0.0200040340423584,
+  "units": {
+    "time": "s",
+    "accel": "m/s^2",
+    "gyro": "rad/s",
+    "position": "m (ENU)",
+    "velocity": "m/s (ENU)"
+  },
+  "frames": "IMU in the sensor/body frame as logged; GPS and GT in ENU",
+  "gps_samples": 438,
+  "gps_dropped": 0,
+  "gps_start_s": 0.9802820682525635,
+  "gps_end_s": 580.9802820682526,
+  "gt_samples": 5809,
+  "gt_dropped": 1,
+  "gt_start_s": 0.08028197288513184,
+  "gt_end_s": 580.88028216362,
+  "start_specific_force_ms2": 9.792995537811706,
+  "ekf_ready": {
+    "ready": true,
+    "reasons": [],
+    "gps_channels": [
+      "e",
+      "n",
+      "u",
+      "ve",
+      "vn",
+      "vu"
+    ]
+  },
+  "max_speed_ms": 30.0,
+  "platform": "ground_vehicle",
+  "nhc": false,
+  "zupt": true
+}

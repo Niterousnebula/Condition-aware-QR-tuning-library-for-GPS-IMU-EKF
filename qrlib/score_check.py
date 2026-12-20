@@ -24,7 +24,7 @@ POINTS = []
 
 def check(dataset, device="cpu"):
     d, sections = D.load(dataset)
-    t_split = D.t_split(sections)
+    t_split = D.t_split(sections, d)
     dr = runner.Drive(d, t_split, device=device)
     rows = []
     for s in sections:
@@ -69,8 +69,11 @@ def check(dataset, device="cpu"):
 @torch.no_grad()
 def coast_check(dataset, n_random=47, outage_s=30.0, n_windows=4, device="cpu", seed=0):
     d, sections = D.load(dataset)
-    t_split = D.t_split(sections)
+    t_split = D.t_split(sections, d)
     dr = runner.Drive(d, t_split, device=device)
+    if dr.S.motion and dr.S.nhc:                                # the drift gate, as in evaluate.prepare
+        d["drift"] = runner.gps_drift(dr)
+        dr.z_jump = dr._z_jump(d)
     n_tr = (dr.i_split + dr.decide - 1) // dr.decide
     t_dec = dr.t[dr.decide * np.arange(n_tr)]
     act = runner.active_labels(D.detect(d, t_dec)[0], int(round(C.HOLD_S / C.DECIDE_S)))

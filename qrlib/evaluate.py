@@ -11,7 +11,10 @@ from . import build, config as C, data as D, runner, runs
 
 
 DETECTOR_R = "Detector R (no tuning)"
+UNTUNED = "Suite (no tuning)"
 SAGE_HUSA = "Sage-Husa (adaptive R)"
+RAW_GPS = "last fix held in gaps"                  # how the Raw GPS row is scored (metrics), stamped in run.json
+RAW_GAP_FIXES = 3                                  # a gap: more than this many nominal fix intervals without a fix
 SAGE_HUSA_B = 0.98                                 # forgetting factor of the classical adaptive-R filter [3]
 
 
@@ -135,6 +138,46 @@ def default_ekf(drive, sage_b=None):
     return pos_tr, runner.run_test(drive, runner._state(o), np.repeat(th, n_dec, 1), gate=None, sage_b=sage_b)
 
 
+def sage_husa(drive, sections):
+    """The Sage-Husa baseline's metrics row and its positions over the test part."""
+    _, out = default_ekf(drive, SAGE_HUSA_B)
+    nis = nis_over_dof(drive, out["nis_log"])
+    pos = out["pos"].cpu().numpy()[:, 0]
+    m, _, _ = metrics(drive, sections, pos, None if nis is None else nis[0])
+    return {"method": SAGE_HUSA, **m, "switches": 0}, pos
+
+
+def refresh_baselines(out_dir, dataset, seed, device="cpu", log=print):
+    """Bring a finished run's baselines up to date without running the tuners again: add the Sage-Husa row and
+    trace if the run predates it, and rescore Raw GPS with its last fix held in gaps (RAW_GPS) if run.json is not
+    stamped with it. Returns False if nothing changed."""
+    met = pd.read_csv(out_dir / "metrics.csv")
+    rj = json.loads((out_dir / "run.json").read_text())
+    need_sh, need_raw = not (met.method == SAGE_HUSA).any(), rj.get("raw_gps") != RAW_GPS
+    if not (need_sh or need_raw):
+        return False
+    C.SEED = seed
+    data, sections = D.load(D.draw_of(dataset, seed))
+    drive = runner.Drive(data, D.t_split(sections, data), device=device)
+    if need_raw:
+        m, _, _ = metrics(drive, sections, None, raw=True)
+        for k, v in m.items():
+            met.loc[met.method == "Raw GPS", k] = v
+        log(f"  {dataset} draw {seed}: Raw GPS rescored, last fix held in gaps (all {m['rmse_all']:.3g} m)")
+    if need_sh:
+        row, pos = sage_husa(drive, sections)
+        i = int(np.flatnonzero(met.method == "Baseline THETA0")[0]) + 1 if (met.method == "Baseline THETA0").any() else len(met)
+        met = pd.concat([met.iloc[:i], pd.DataFrame([{"dataset": dataset, **row}]), met.iloc[i:]], ignore_index=True)
+        with np.load(out_dir / "traces.npz") as z:
+            tr = dict(z)
+        tr[SAGE_HUSA] = pos[::_every(drive)]
+        np.savez_compressed(out_dir / "traces.npz", **tr)
+        log(f"  {dataset} draw {seed}: Sage-Husa added (15 m {row['rmse_heavy_15m']:.3g} m)")
+    met.to_csv(out_dir / "metrics.csv", index=False)
+    (out_dir / "run.json").write_text(json.dumps({**rj, "raw_gps": RAW_GPS}, indent=1))
+    return True
+
+
 def nis_over_dof(drive, nis_log):
     """Mean NIS / dof of the used updates, per batch element."""
     if not nis_log:
@@ -154,12 +197,15 @@ def metrics(drive, sections, pos, nis=None, raw=False):
     d = drive.data
     t_split = drive.t[drive.i_split]
     tt, pt = d["t_true"], d["p_true"]
-    if raw:
-        tg = d["t_gps"]
-        m = (tg >= t_split) & (tg >= tt[0]) & (tg <= tt[-1])
-        te, pe = tg[m], d["p_gps"][m]
-        err = pe - np.column_stack([np.interp(te, tt, pt[:, i]) for i in range(3)])
-        terr = te
+    if raw:                                            # at every truth sample of the test part, as the filters:
+        tg, pg = d["t_gps"], d["p_gps"]                # the latest fix's own error while fixes arrive, and that
+        m = (tt >= t_split) & (tt <= drive.t[-1]) & (tt >= tg[0])   # fix held in place through a gap (the
+        terr = tt[m]                                   # outage, a real receiver gap): RAW_GAP_FIXES intervals
+        i = np.searchsorted(tg, terr, side="right") - 1
+        nxt = np.r_[tg[1:], np.inf][i]
+        in_gap = (nxt - tg[i] > RAW_GAP_FIXES * D.nominal_dt(d)) & (terr - tg[i] > RAW_GAP_FIXES * D.nominal_dt(d))
+        fix_err = pg - np.column_stack([np.interp(tg, tt, pt[:, k]) for k in range(3)])
+        err = np.where(in_gap[:, None], pg[i] - pt[m], fix_err[i])
     else:
         t = drive.t[drive.i_split:drive.i_split + len(pos)]
         m = (tt >= t[0]) & (tt <= t[-1])
@@ -167,6 +213,13 @@ def metrics(drive, sections, pos, nis=None, raw=False):
         est = np.column_stack([np.interp(terr, t, pos[:, i]) for i in range(3)])
         err = est - pt[m]
     eh = np.hypot(err[:, 0], err[:, 1])
+    none = np.zeros(len(terr), bool)
+    if not sections:                                   # real GPS only: no 15 m, outage or recovery part
+        parts = {"all": ~none, "heavy_15m": none, "outage": none, "recovery_30s": none, "outside": ~none}
+        out = {f"rmse_{k}": _rmse(eh[v]) for k, v in parts.items()}
+        if nis is not None:
+            out["nis_over_dof"] = float(nis)
+        return out, terr, eh
     heavy, outage = sections[1], sections[2]
     # the outage lasts until the first fix after the section (the filter coasts until then); recovery is the
     # RECOVERY_S from that fix, so it measures how the filter pulls back, not the drift carried into it
@@ -185,6 +238,8 @@ def metrics(drive, sections, pos, nis=None, raw=False):
 
 def raw_5m(drive, sections):
     """Horizontal RMSE of the raw fixes in the 5 m section (training part)."""
+    if not sections:
+        return np.nan
     d, s5 = drive.data, sections[C.SPLIT_AFTER_SECTION]
     tt, pt, tg = d["t_true"], d["p_true"], d["t_gps"]
     m = (tg >= s5["t_start_s"]) & (tg < s5["t_end_s"]) & (tg >= tt[0]) & (tg <= tt[-1])
@@ -202,7 +257,7 @@ def train_metrics(drive, sections, pos):
     terr = tt[m]
     est = np.column_stack([np.interp(terr, t, pos[:, i]) for i in range(2)])
     eh = np.hypot(*(est - pt[m][:, :2]).T)
-    s5 = sections[C.SPLIT_AFTER_SECTION]
+    s5 = sections[C.SPLIT_AFTER_SECTION] if sections else {"t_start_s": np.inf, "t_end_s": np.inf}
     in5 = (terr >= s5["t_start_s"]) & (terr < s5["t_end_s"])
     parts = {"all": np.ones(len(terr), bool), "moderate_5m": in5,
              "moderate_5m_first10s": in5 & (terr < s5["t_start_s"] + 10.0), "outside": ~in5}
@@ -234,6 +289,28 @@ def _merge_old(out_dir, builders, df, df_init, traces, init_traces):
     return old + list(builders), df, df_init, traces, init_traces
 
 
+def saved_refs(out_dir, draw):
+    """The default EKF's and Sage-Husa's rows and traces from a finished run of the same design, seed and draw in
+    out_dir (e.g. GWO and BO's, before the LLM's run): no tuner touches them, so they need no second run. None if
+    anything is missing."""
+    r = runs.run_json(out_dir)
+    files = [out_dir / f for f in ("init.csv", "traces.npz", "init_traces.npz")]
+    if r is None or r.get("draw") != draw or r.get("seed") != C.SEED or not all(f.exists() for f in files):
+        return None
+    read = lambda f: pd.read_csv(f, float_precision="round_trip").drop(columns="dataset").set_index("method", drop=False)
+    met, init = read(out_dir / "metrics.csv"), read(files[0])
+    names = ("Baseline THETA0", SAGE_HUSA)
+    with np.load(files[1]) as z, np.load(files[2]) as zi:
+        if not (set(names) <= set(met.index) and set(names) <= set(z.files) and "THETA0" in init.index
+                and "THETA0" in zi.files):
+            return None
+        m5 = float(met.loc[names[0], "rmse_moderate_5m"])
+        met = met.drop(columns="rmse_moderate_5m")
+        return {"rows": [met.loc[n].dropna().to_dict() for n in names], "m5": m5,
+                "init_row": init.loc["THETA0"].dropna().to_dict(),
+                "traces": {n: z[n] for n in names}, "init_trace": zi["THETA0"]}
+
+
 PREP_KEYS = ('draw', 'data', 'sections', 't_split', 'drive', 'rounds', 'K', 'maxw', 'irounds', 'urounds', 'uK', 'n_tr', 'n_dec', 't_dec_tr', 't_dec_te', 'lab_tr', 'act_tr', 'act_det', 'st_tr', 'st_te', 'act_orc', 'act_nf', 'nominal_sig', 'states', 'start0')
 
 
@@ -244,7 +321,7 @@ def prepare(dataset, smoke=False, device="cpu", log=print):
     data, sections = D.load(draw)
     if draw != dataset:
         log(f"  noise draw: {draw}")
-    t_split = D.t_split(sections)
+    t_split = D.t_split(sections, data)
     drive = runner.Drive(data, t_split, device=device)
     rounds, K, maxw = (1, 2, 2) if smoke else (C.BUILD_ROUNDS, C.BUILD_K, C.MAX_WINDOWS)
     irounds = 1 if smoke else C.INIT_ROUNDS
@@ -262,6 +339,14 @@ def prepare(dataset, smoke=False, device="cpu", log=print):
     act_all = runner.active_labels(lab_all, hold)
     lab_tr = lab_all[:n_tr]
     act_tr, act_det = act_all[:n_tr], act_all[n_tr:]
+    if drive.S.motion and drive.S.nhc:
+        data["drift"] = runner.gps_drift(drive)
+        drive.z_jump = drive._z_jump(data)
+        # GPS that drifts is no reference: no nominal entry is tuned on a window with such fixes
+        k = np.searchsorted(t_dec_tr, data["t_gps"][(data["drift"] > C.DRIFT_MARGIN) & (data["t_gps"] < t_split)]) - 1
+        clean = np.where((np.array(lab_tr) == "nominal") & np.isin(np.arange(n_tr), k), "drift", lab_tr).tolist()
+        if build.condition_windows(t_dec_tr, clean, drive.t[0], t_split, "nominal", maxw):   # else keep them: an
+            lab_tr = clean                              # entry from some drifting fixes beats none
     st_tr = {k: v[:n_tr] for k, v in st_all.items()}
     st_te = {k: v[n_tr:] for k, v in st_all.items()}
     act_orc = D.oracle(sections, t_dec_te)
@@ -336,17 +421,23 @@ def prebuild(dataset, preps, builders, log=print):
 
 
 def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=print, out_dir=None, prep=None,
-        prebuilt=None):
+        prebuilt=None, reuse=True):
     """One (seed, drive): every method on the test part. prep: prepare()'s result (made here if None);
-    prebuilt: {builder: (library, one-Q/R entry)} built already (prebuild: all draws in lockstep)."""
+    prebuilt: {builder: (library, one-Q/R entry)} built already (prebuild: all draws in lockstep).
+    reuse: take the default EKF and Sage-Husa from a finished run in out_dir (saved_refs); False under --force."""
     t0 = time.time()
     out_dir = (C.OUT / runs.slug(dataset)) if out_dir is None else out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
     prep = prepare(dataset, smoke, device, log) if prep is None else prep
     (draw, data, sections, t_split, drive, rounds, K, maxw, irounds, urounds, uK, n_tr, n_dec, t_dec_tr, t_dec_te, lab_tr, act_tr, act_det, st_tr, st_te, act_orc, act_nf, nominal_sig, states, start0) = (prep[k] for k in PREP_KEYS)
     prebuilt = prebuilt or {}
-    pos0_tr, out0 = default_ekf(drive)                 # the default EKF, THETA0 (no gate), from the drive start
-    init_rows = [{"method": "THETA0", **train_metrics(drive, sections, pos0_tr)}]
+    ref = saved_refs(out_dir, draw) if reuse else None
+    if ref is None:
+        pos0_tr, out0 = default_ekf(drive)             # the default EKF, THETA0 (no gate), from the drive start
+        init_rows = [{"method": "THETA0", **train_metrics(drive, sections, pos0_tr)}]
+    else:
+        log("  default EKF and Sage-Husa: reused from the finished run")
+        init_rows = [ref["init_row"]]
 
     libs = {}
     for b in builders:
@@ -354,7 +445,7 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
             (lib, static), st_b, ev = prebuilt[b], start0, []
         elif C.INIT_MODE:
             lib, st_b, pos_b, ev = build.init_mode(drive, t_dec_tr, act_tr, st_tr, b, log, rounds=irounds, K=K,
-                                                   max_windows=maxw)
+                                                   max_windows=maxw, tune=[a if l != "drift" else l for a, l in zip(act_tr, lab_tr)])
             init_rows.append({"method": f"Initialization mode ({b})", **train_metrics(drive, sections, pos_b),
                               "tunings": len(ev)})
         else:
@@ -379,6 +470,11 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     names = [DETECTOR_R]
     tabs = [runner.apply_instant(drive, np.repeat(drive.theta0[None], n_dec, 0), act_det, st_te, {}, 0, n_dec)]
     jmps, sts = [off], [start0]
+    # the suite without the tuning: the same control with the systems' jump weighting and GPS momentum check
+    names.append(UNTUNED)
+    tabs.append(tabs[0])
+    jmps.append(runner.jumps_for(act_det))
+    sts.append(start0)
     for b in builders:
         lib, static = libs[b]["library"], libs[b]["static"]
         names.append(f"Static ({b})")
@@ -404,18 +500,16 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     rows, traces = [], {}
     m, _, _ = metrics(drive, sections, None, raw=True)
     rows.append({"method": "Raw GPS", **m})
-    nis = nis_over_dof(drive, out0["nis_log"])
-    m, _, _ = metrics(drive, sections, out0["pos"].cpu().numpy()[:, 0], None if nis is None else nis[0])
-    rows.append({"method": "Baseline THETA0", **m, "switches": 0})
-    traces["Baseline THETA0"] = out0["pos"].cpu().numpy()[:, 0]
-    del out0
-    _, out_sh = default_ekf(drive, SAGE_HUSA_B)
-    nis_sh = nis_over_dof(drive, out_sh["nis_log"])
-    pos_sh = out_sh["pos"].cpu().numpy()[:, 0]
-    m, _, _ = metrics(drive, sections, pos_sh, None if nis_sh is None else nis_sh[0])
-    rows.append({"method": SAGE_HUSA, **m, "switches": 0})
-    traces[SAGE_HUSA] = pos_sh
-    del out_sh
+    if ref is None:
+        nis = nis_over_dof(drive, out0["nis_log"])
+        m, _, _ = metrics(drive, sections, out0["pos"].cpu().numpy()[:, 0], None if nis is None else nis[0])
+        rows.append({"method": "Baseline THETA0", **m, "switches": 0})
+        traces["Baseline THETA0"] = out0["pos"].cpu().numpy()[:, 0]
+        del out0
+        row, traces[SAGE_HUSA] = sage_husa(drive, sections)
+        rows.append(row)
+    else:
+        rows += ref["rows"]
     nis = nis_over_dof(drive, out["nis_log"])
     for i, name in enumerate(names):
         m, _, _ = metrics(drive, sections, pos_all[:, i], None if nis is None else nis[i])
@@ -429,16 +523,18 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     # its library by the detected condition (the online update has nothing to add there: both conditions have
     # entries). In-sample: the library was tuned on these fixes (never on their truth).
     m5 = {"Raw GPS": raw_5m(drive, sections),
-          "Baseline THETA0": train_metrics(drive, sections, pos0_tr)["train_rmse_moderate_5m"]}
+          "Baseline THETA0": ref["m5"] if ref else train_metrics(drive, sections, pos0_tr)["train_rmse_moderate_5m"]}
     if C.INIT_MODE:
         pos_tr = {b: libs[b]["pos_init"] for b in builders}
     else:
         r0 = time.time()
         o = runner.run_test(drive, runner.initial_state(drive),
-                            np.stack([runner.tables_for(drive, act_tr, libs[b]["library"], n_tr)[0] for b in builders]),
+                            np.stack([runner.tables_for(drive, act_tr, libs[b]["library"], n_tr)[0] for b in builders]
+                                     + [runner.apply_instant(drive, np.repeat(drive.theta0[None], n_tr, 0), act_tr, st_tr, {}, 0, n_tr)]),
                             s_from=0, s_to=drive.i_split, keep=False,
-                            jumps=np.stack([runner.jumps_for(act_tr) for b in builders]))
+                            jumps=np.stack([runner.jumps_for(act_tr)] * (len(builders) + 1)))
         pos_tr = {b: o["pos"][:, i].cpu().numpy() for i, b in enumerate(builders)}
+        m5[UNTUNED] = train_metrics(drive, sections, o["pos"][:, -1].cpu().numpy())["train_rmse_moderate_5m"]
         del o
         log(f"  training part (5 m section), {len(builders)} systems: {time.time() - r0:.0f} s")
     for b in builders:
@@ -466,10 +562,11 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     df_init = pd.DataFrame(init_rows)
     df_init.insert(0, "dataset", dataset)
     ev = _every(drive)                                 # traces for the figures at ~TRACE_HZ
-    tr = {"t": drive.t[drive.i_split:][::ev], **{k: v[::ev] for k, v in traces.items()}, "t_dec": t_dec_te,
+    tr = {"t": drive.t[drive.i_split:][::ev], **(ref["traces"] if ref else {}),
+          **{k: v[::ev] for k, v in traces.items()}, "t_dec": t_dec_te,
           "labels_detected": np.array(act_det), "labels_true": np.array(act_orc),
           "labels_no_filter": np.array(act_nf), "sigma_h": st_te["sigma_h"]}
-    itr = {"t": drive.t[:drive.i_split + 1][::ev], "THETA0": pos0_tr[::ev],
+    itr = {"t": drive.t[:drive.i_split + 1][::ev], "THETA0": ref["init_trace"] if ref else pos0_tr[::ev],
            **{b: libs[b]["pos_init"][::ev] for b in builders if "pos_init" in libs[b]}, "t_dec": t_dec_tr,
            "labels_detected": np.array(act_tr), "sigma_h": st_tr["sigma_h"]}
     all_b, df, df_init, tr, itr = _merge_old(out_dir, builders, df, df_init, tr, itr)
@@ -478,7 +575,8 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     np.savez_compressed(out_dir / "traces.npz", **tr)
     np.savez_compressed(out_dir / "init_traces.npz", **itr)
     (out_dir / "run.json").write_text(json.dumps({"design": C.DESIGN, "draw": draw, "seed": C.SEED,
-                                                  "q_span": C.Q_SPAN, "builders": all_b}, indent=1))
+                                                  "q_span": C.Q_SPAN, "builders": all_b, "raw_gps": RAW_GPS},
+                                                 indent=1))
     (out_dir / "results.md").write_text(
         f"# {dataset}\n\n## Test part\n\nHorizontal RMSE in m.\n\n"
         + df.drop(columns="dataset").to_markdown(index=False, floatfmt=".3g")

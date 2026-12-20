@@ -5,8 +5,8 @@ start), then runs every method on its test part (normal GPS, the 15 m section, t
 results/main/seed_<s>/<dataset>/. A finished (seed, dataset) is skipped unless --force, so an interrupted
 run resumes. Ablations go to their own folders: --init-mode (library built causally while driving, from the
 drive start, instead of offline on the training part) -> results/initmode/, --delta-score (the displacement
-score instead of the innovation score) -> results/delta/, --no-slow (no slow loop: the best fast
-score wins) -> results/noslow/, --onestep (score without simulated dropouts) -> results/onestep/, --narrow-q
+score instead of the innovation score) -> results/delta/, --no-close (no closest-to-THETA0 rule: the best
+score wins) -> results/noclose/, --onestep (score without simulated dropouts) -> results/onestep/, --narrow-q
 (Q over THETA0 +- 1 decade, not +- 3) -> results/narrowq/; --smoke
 (tiny budgets) writes to results_smoke/ instead. python -m qrlib.report then writes the paper's tables and figures.
 A run adds its builders to a folder that holds others (python -m qrlib --builders gwo bo, then --builders llm):
@@ -25,10 +25,10 @@ import LLM_config
 from . import config as C, runs
 
 
-def out_root(smoke=False, init_mode=False, onestep=False, narrow_q=False, delta=False, no_slow=False,
+def out_root(smoke=False, init_mode=False, onestep=False, narrow_q=False, delta=False, no_close=False,
              noise="white", truth=False):
     """results[_smoke]/<scenario>/ as in paper 1: main, or the ablation's name (several joined by _)."""
-    name = "_".join(k for k, on in (("initmode", init_mode), ("delta", delta), ("noslow", no_slow),
+    name = "_".join(k for k, on in (("initmode", init_mode), ("delta", delta), ("noclose", no_close),
                                     ("onestep", onestep), ("narrowq", narrow_q)) if on) or "main"
     name += "_truth" if truth else ""
     name += "" if noise == "white" else "_" + noise
@@ -42,7 +42,7 @@ def run_parallel(a, root, drives, log):
     drives that failed twice."""
     args = ["--seeds", *map(str, a.seeds), "--builders", *a.builders, "--jobs", "1", "--child",
             "--llm-url", a.llm_url, "--llm-model", a.llm_model, "--device", a.device, "--noise", a.noise]
-    for flag in ("smoke", "init_mode", "delta_score", "no_slow", "onestep", "narrow_q", "truth"):
+    for flag in ("smoke", "init_mode", "delta_score", "no_close", "onestep", "narrow_q", "truth"):
         if getattr(a, flag):
             args.append("--" + flag.replace("_", "-"))
     n = min(a.jobs, len(drives))
@@ -90,8 +90,8 @@ def main(argv=None):
                     help="ablation: build the library causally while driving (initialization mode), not offline")
     ap.add_argument("--delta-score", action="store_true",
                     help="ablation: displacement score (GPS vs predicted displacement) instead of the innovation score")
-    ap.add_argument("--no-slow", action="store_true",
-                    help="ablation: no slow loop (the best innovation score wins, no long-coast re-rank)")
+    ap.add_argument("--no-close", action="store_true",
+                    help="ablation: the best innovation score wins (not the closest to THETA0 of the near-best)")
     ap.add_argument("--onestep", action="store_true", help="ablation: score without simulated GPS dropouts")
     ap.add_argument("--narrow-q", action="store_true", help="ablation: Q searched over THETA0 +- 1 decade (not +- 3)")
     ap.add_argument("--truth", action="store_true",
@@ -120,8 +120,8 @@ def main(argv=None):
         C.BATCH_BUILD, a.jobs = False, 1
     C.SCORE_KIND = "truth" if a.truth else "delta" if a.delta_score else "innovation"
     C.SCORE_DROPOUT = not a.onestep
-    if a.no_slow:
-        C.SLOW_LOOP = False
+    if a.no_close:
+        C.CLOSEST = False
     if a.narrow_q:
         C.Q_SPAN = 1.0
     if "llm" in a.builders:
@@ -130,13 +130,13 @@ def main(argv=None):
     if os.environ.get("QRLIB_THREADS"):                # a child: it runs drives, so torch is loaded anyway
         import torch
         torch.set_num_threads(int(os.environ["QRLIB_THREADS"]))
-    root = out_root(a.smoke, a.init_mode, a.onestep, a.narrow_q, a.delta_score, a.no_slow, a.noise, a.truth)
+    root = out_root(a.smoke, a.init_mode, a.onestep, a.narrow_q, a.delta_score, a.no_close, a.noise, a.truth)
     root.mkdir(parents=True, exist_ok=True)
     # a child's output already goes to its run_<drive>.log
     logf = open(os.devnull if a.child else root / "run.log", "a", encoding="utf-8")
     logf.write(f"--- seeds {a.seeds}, builders {a.builders}; llm: {LLM_config.MODEL} at {LLM_config.URL}, "
                f"thinking {LLM_config.THINKING}; library: {'initialization mode' if C.INIT_MODE else 'offline build'}; "
-               f"score {C.SCORE_KIND}, slow loop {C.SLOW_LOOP}, dropouts {C.SCORE_DROPOUT}; Q span {C.Q_SPAN}" + "\n")
+               f"score {C.SCORE_KIND}, closest rule {C.CLOSEST}, dropouts {C.SCORE_DROPOUT}; Q span {C.Q_SPAN}" + "\n")
 
     def log(msg):
         print(msg, flush=True)
@@ -174,7 +174,7 @@ def main(argv=None):
             log(f"=== seed {seed}")
             evaluate.run(ds, a.builders, smoke=a.smoke, device=a.device, log=log,
                          out_dir=root / f"seed_{seed}" / runs.slug(ds), prep=preps.pop(seed, None),
-                         prebuilt=built.pop(seed, None))
+                         prebuilt=built.pop(seed, None), reuse=not a.force)
     if a.child:
         return
     log(f"all done in {(time.time() - t0) / 60:.1f} min, results in {root}")

@@ -53,7 +53,7 @@ def prompt_info(drive, label, sigma_h, sigma_nominal, windows_s, library=None):
             "library": library or {}}
 
 
-def search(drive, windows_s, states, proposer_name, rounds, K, seeds, info, log, seed=None, slow=True,
+def search(drive, windows_s, states, proposer_name, rounds, K, seeds, info, log, seed=None, close=True,
            batch=None):
     """Seeds, then rounds x K proposals, each scored on all windows. Returns the entry with its history.
     The random stream depends on the run's seed (C.SEED), the condition and the window set, so every tuning
@@ -69,7 +69,7 @@ def search(drive, windows_s, states, proposer_name, rounds, K, seeds, info, log,
     info = {**info, "rounds": rounds}                       # GWO's a falls from 2 to 0 over these rounds
     windows = [(drive.step(a), drive.step(b)) for a, b in windows_s]
     history, llm_log, t0 = [], [], time.time()
-    n_coast = [0]                                           # slow-loop (coasting) runs, counted into the budget
+    n_coast = [0]                                           # coasting runs (the LLM's hints), counted into the budget
 
     # simulated dropouts only where coasting is the entry's job (nominal, the one-Q/R entry): a noisy-GPS entry
     # is there to filter the noise, and at 0.5 Hz the hidden fixes left its score measuring the IMU's coast
@@ -81,11 +81,11 @@ def search(drive, windows_s, states, proposer_name, rounds, K, seeds, info, log,
             history.append({"theta": np.asarray(th, dtype=float), "score": float(s), "round": rnd,
                             "source": source})
 
-    slow_on = slow and C.SLOW_LOOP and bool(np.any(info["free"][:4]))
+    close_on = close and C.CLOSEST and bool(np.any(info["free"][:4]))
     s_max = max(w[1] for w in windows) if C.INIT_MODE else drive.i_split - 1
 
     def coast_best():
-        # the slow loop's coasting drift for the best few candidates without one, shown to the LLM
+        # the coasting drift of the best few candidates without one, shown to the LLM
         todo = [h for h in sorted(history, key=lambda h: h["score"])[:LLM_config.COAST_SHOW]
                 if "coast" not in h and np.isfinite(h["score"])]
         if not todo:
@@ -98,7 +98,7 @@ def search(drive, windows_s, states, proposer_name, rounds, K, seeds, info, log,
                 h["coast"] = float(c)
 
     add(np.array([info["clip"](s) for s in seeds]), 0, "seed")   # info["clip"]: an R-only search fixes Q
-    show_coast = slow_on and proposer_name == "llm" and LLM_config.COAST_SHOW > 0
+    show_coast = close and bool(np.any(info["free"][:4])) and proposer_name == "llm" and LLM_config.COAST_SHOW > 0
     for r in range(1, rounds + 1):
         if show_coast:
             coast_best()
@@ -109,65 +109,31 @@ def search(drive, windows_s, states, proposer_name, rounds, K, seeds, info, log,
         best = min(history, key=lambda h: h["score"])
         extra = f"  (LLM parsed {plog['n_parsed']}/{plog.get('n_asked', K)})" if plog else ""
         log(f"    {info['label']:9s} {proposer_name:6s} round {r}: best {best['score']:.3f}{extra}")
-    best = min(history, key=lambda h: h["score"])
-    slow = None
-    if slow_on:
-        best, slow = slow_loop(drive, history, windows, states, info, log, slow_scorer)
+    best, near = min(history, key=lambda h: h["score"]), None
+    if close_on:
+        best, near = closest(history, info, log)
     asked = sum(e.get("n_asked", K) for e in llm_log)
     parsed = sum(e["n_parsed"] for e in llm_log)
-    return {"theta": best["theta"], "score": best["score"], "sigma_h": info["sigma_h"], "slow_loop": slow,
+    return {"theta": best["theta"], "score": best["score"], "sigma_h": info["sigma_h"], "closest": near,
             "best_source": best["source"], "best_round": best["round"],
             "llm_parsed_share": (parsed / asked) if asked else None,
             "n_windows": len(windows_s), "windows_s": windows_s, "n_evals": len(history),
-            "n_coast_runs": n_coast[0] + (slow["n_new"] if slow else 0),
+            "n_coast_runs": n_coast[0],
             "seconds": time.time() - t0, "seed_score": history[0]["score"],
             "history": [{**h, "theta": h["theta"].tolist()} for h in history], "llm_log": llm_log}
 
 
-def slow_loop(drive, history, windows, states, info, log, slow_scorer):
-    """The slow loop: the fast (innovation) score drives the search; at its end the candidates within SLOW_TOL of
-    the best fast score (at most SLOW_K) are re-ranked by how far they drift over a SLOW_GAP_S coast
-    (runner.slow_score_candidates, GPS only), so the slow loop can only break near-ties. The shortlist is
-    spread out: going down the fast ranking, a candidate joins only if it differs from every one already in by
-    at least SLOW_MIN_DIST decades in some parameter (a search that converged would otherwise offer eight
-    copies of one setting); if that leaves room, the next-best of the rest fill it. Horizons stay inside the
-    training part (in initialization mode: before the newest window's end, so it stays causal)."""
-    ranked = [h for h in sorted(history, key=lambda h: h["score"]) if np.isfinite(h["score"])]
-    if not ranked:
-        return min(history, key=lambda h: h["score"]), None
-    best = ranked[0]
-    near = [h for h in ranked if h["score"] <= best["score"] * (1 + C.SLOW_TOL)]
-    dist = lambda a, b: float(np.max(np.abs(np.asarray(a["theta"]) - np.asarray(b["theta"]))))
-    short = [best]
-    for h in near[1:]:                                           # spread out first
-        if len(short) >= C.SLOW_K:
-            break
-        if all(dist(h, s) >= C.SLOW_MIN_DIST for s in short):
-            short.append(h)
-    for h in near[1:]:                                           # then the next-best distinct ones
-        if len(short) >= C.SLOW_K:
-            break
-        if all(dist(h, s) > 1e-6 for s in short):
-            short.append(h)
-    short.sort(key=lambda h: h["score"])
-    if len(short) < 2:
-        return best, None
-    s_max = max(w[1] for w in windows) if C.INIT_MODE else drive.i_split - 1
-    todo = [h for h in short if "coast" not in h]                 # coasting drift already measured is reused
-    if todo:
-        sc = slow_scorer(drive, np.array([h["theta"] for h in todo]), windows, states,
-                         jump_max=D.jump_limit(info["label"]), s_max=s_max)
-        if sc is not None:
-            for h, c in zip(todo, sc):
-                h["coast"] = float(c)
-    sc = np.array([h.get("coast", np.inf) for h in short])
-    if not np.isfinite(sc).any():
-        return best, None
-    i = int(np.argmin(sc))
-    log(f"    {info['label']:9s} slow loop: {len(short)} near-best candidates, coasting error "
-        f"{sc[0]:.2f} -> {sc[i]:.2f} m (pick {i + 1} by fast score, fast score +{100 * (short[i]['score'] / best['score'] - 1):.1f} %)")
-    return short[i], {"n": len(short), "n_new": len(todo), "pick": i, "slow_scores": sc.tolist(),
-                      "fast_scores": [h["score"] for h in short], "fast_best_theta": best["theta"].tolist()}
+def closest(history, info, log):
+    """The pick of an offline search: of the candidates whose score is within CLOSE_TOL of the best, the one closest
+    to THETA0 (Euclidean, in decades). The GPS-only score is nearly flat in Q, so its plain best sits anywhere in the
+    +- 3 decades; THETA0 is a candidate of every search, so a setting leaves it only for a clear gain."""
+    best = min(history, key=lambda h: h["score"])
+    dist = lambda h: float(np.linalg.norm((np.asarray(h["theta"]) - info["theta0"])[info["free"]]))
+    near = [h for h in history if h["score"] <= best["score"] * (1 + C.CLOSE_TOL)] or [best]
+    pick = min(near, key=dist)
+    log(f"    {info['label']:9s} closest to THETA0 of {len(near)} near-best: {dist(best):.1f} -> {dist(pick):.1f} "
+        f"decades (score {best['score']:.3f} -> {pick['score']:.3f})")
+    return pick, {"n": len(near), "best_score": best["score"], "best_theta": np.asarray(best["theta"]).tolist()}
 
 
 def build_library(drive, t_dec, labels, stats, proposer_name, states, nominal_sig, log, rounds=C.BUILD_ROUNDS,
@@ -206,17 +172,18 @@ def build_static(drive, stats, proposer_name, states, nominal_sig, log, rounds=C
                        nominal_sig, wins)
     log(f"  {proposer_name}: static, {len(wins)} window(s)")
     return search(drive, wins, states, proposer_name, rounds, K, [drive.theta0], info, log,
-                  slow=proposer_name not in C.PLAIN_STATIC,          # standard tuning of [1]: no slow loop
+                  close=proposer_name not in C.PLAIN_STATIC,         # standard tuning of [1]: the best score wins
                   batch=batch, seed=seed)
 
 
 def init_mode(drive, t_dec, labels, stats, proposer_name, log, rounds=C.INIT_ROUNDS, K=C.BUILD_K,
-              max_windows=C.MAX_WINDOWS):
+              max_windows=C.MAX_WINDOWS, tune=None):
     """Initialization mode, from the drive start to the split, causal throughout. The filter starts on THETA0
     and follows the library as it grows (switching and jump gate as in operation). Each time a condition
     completes a new WINDOW_S window (its first max_windows), its entry is re-tuned on its windows so far, from
     the running filter's own states at their starts, seeded with THETA0 and the current entries, and used from
-    then on. t_dec: decisions every drive.decide steps from step 0; labels: the active condition at each.
+    then on. t_dec: decisions every drive.decide steps from step 0; labels: the active condition at each;
+    tune: the same with the decisions no entry is tuned on renamed (the drift gate).
     Returns the library, the state at the split, the positions from step 0 to the split, and the tunings."""
     n = len(t_dec)
     s_of = lambda k: min(k * drive.decide, drive.i_split)
@@ -224,7 +191,7 @@ def init_mode(drive, t_dec, labels, stats, proposer_name, log, rounds=C.INIT_ROU
     t_hi = drive.t[drive.i_split - 1]
     wins = {}                                          # label -> [(k_start, k_end)], first max_windows in time
     for label in list(C.SEVERITY) + ["recovery"]:
-        w = condition_windows(t_dec, labels, t_dec[0], t_hi, label, 10 ** 9)[:max_windows]
+        w = condition_windows(t_dec, tune or labels, t_dec[0], t_hi, label, 10 ** 9)[:max_windows]
         if w:
             wins[label] = [(int(np.searchsorted(t_dec, a)), min(int(np.searchsorted(t_dec, b)), n)) for a, b in w]
     tunings = sorted((kb, C.SEVERITY.index(lab) if lab in C.SEVERITY else 9, lab, j)

@@ -27,7 +27,7 @@
   ],
   "gnss": "GGA position + RMC speed/course, one fix every 2 s; vu is NaN; hdop and sats kept",
   "gnss_fixes_raw": 207,
-  "gnss_fixes_dropped": 1,
+  "gnss_fixes_dropped": 0,
   "gnss_fix_time": {
     "method": "fixes at their GPS UTC; board clock shifted onto it by the fastest 5 % of the GGA arrival delays (the board clock agrees with the laptop's within about 10 ppm, so no rate correction)",
     "delay_first_minute_min_s": -0.04999390000011772,
@@ -35,9 +35,9 @@
     "delay_std_s": 0.066480663789009
   },
   "gps_origin_lat_lon_alt": [
-    28.598760800000004,
-    77.29497678333334,
-    147.13333333333333
+    28.59875866666667,
+    77.2949767,
+    146.98333333333335
   ],
   "gps_origin_method": "mean of 6 fixes before the car moves",
   "gt_source": "centre line of the OpenStreetMap road followed (data_pipeline/osm_truth.py), interpolated at 10 Hz: position across the road from the map, along the road from the GPS fixes and the Doppler speed; u is the GPS altitude smoothed over 10 s, not a truth",
@@ -51,12 +51,12 @@
     ],
     "matched_ways": 20,
     "off_network_jumps": 0,
-    "path_length_m": 3741.1749615838517,
-    "doppler_distance_m": 3618.0899999999997,
-    "gps_vs_truth_rmse_h_m": 6.781188275917413,
-    "gps_vs_truth_max_h_m": 20.13045534701449,
-    "fix_to_road_rmse_m": 6.31334700178279,
-    "along_track_correction_rms_m": 2.4472004422399163
+    "path_length_m": 3741.298504069591,
+    "doppler_distance_m": 3621.89668204,
+    "gps_vs_truth_rmse_h_m": 6.567868769584118,
+    "gps_vs_truth_max_h_m": 19.87695871546853,
+    "fix_to_road_rmse_m": 6.316212652646852,
+    "along_track_correction_rms_m": 1.8360928678481538
   },
   "osm_attribution": "Road data (c) OpenStreetMap contributors, ODbL",
   "t0_source_s": 46802.846468100004,
@@ -74,11 +74,11 @@
     "velocity": "m/s (ENU)"
   },
   "frames": "IMU in the sensor/body frame as logged; GPS and GT in ENU",
-  "gps_samples": 206,
+  "gps_samples": 207,
   "gps_dropped": 0,
   "gps_start_s": 2.153531899995869,
   "gps_end_s": 412.15353189999587,
-  "gt_samples": 4101,
+  "gt_samples": 4121,
   "gt_dropped": 0,
   "gt_start_s": 2.153531899995869,
   "gt_end_s": 412.1535318940296,
@@ -93,5 +93,6 @@
       "ve",
       "vn"
     ]
-  }
+  },
+  "gps_speed": "each fix's own RMC sentence (fix_rig_speed.py)"
 }

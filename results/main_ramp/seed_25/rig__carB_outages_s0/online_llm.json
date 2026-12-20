@@ -1,0 +1,1615 @@
+{
+ "events": [
+  {
+   "label": "recovery",
+   "t_s": 279.7149900000004,
+   "score": 7.99202008161218,
+   "theta": [
+    -2.8618142893360288,
+    -4.3416275593647935,
+    -5.876720957476996,
+    -7.8367278403595595,
+    -0.1425826935634833,
+    1.2415958943476346,
+    -0.8947195266705033
+   ],
+   "in_force": [
+    -2.8618142893360288,
+    -4.3416275593647935,
+    -5.876720957476996,
+    -7.8367278403595595,
+    0.8574173064365167,
+    1.526959208598448,
+    -1.2896054977820097
+   ],
+   "search_s": 60.38501787185669,
+   "applied_t_s": 340.61535300000105
+  }
+ ],
+ "library": {
+  "nominal": {
+   "theta": [
+    -2.8618142893360288,
+    -4.3416275593647935,
+    -5.876720957476996,
+    -7.8367278403595595,
+    0.8574173064365167,
+    1.526959208598448,
+    -1.2896054977820097
+   ],
+   "score": 10.528112427806688,
+   "sigma_h": 0.40574334457907935,
+   "slow_loop": {
+    "n": 8,
+    "n_new": 6,
+    "pick": 4,
+    "slow_scores": [
+     141.8487971895191,
+     146.47951631166669,
+     154.86608049213433,
+     140.9197054646147,
+     117.74242386863243,
+     143.90412995825457,
+     145.36598601716676,
+     120.60966237746038
+    ],
+    "fast_scores": [
+     10.343933349661983,
+     10.395078939539207,
+     10.497621037880618,
+     10.502259550041613,
+     10.528112427806688,
+     10.667594134046956,
+     10.70955508377172,
+     10.833046684998907
+    ],
+    "fast_best_theta": [
+     -2.8485473173858455,
+     -4.44588166827661,
+     -5.5095315234548305,
+     -7.918307694950257,
+     1.1543427411386156,
+     1.4909293642537258,
+     -1.4839070087683959
+    ]
+   },
+   "best_source": "llm",
+   "best_round": 5,
+   "llm_parsed_share": 1.0,
+   "n_windows": 4,
+   "windows_s": [
+    [
+     0.0,
+     30.0
+    ],
+    [
+     30.0,
+     60.0
+    ],
+    [
+     60.0,
+     90.0
+    ],
+    [
+     90.0,
+     120.0
+    ]
+   ],
+   "n_evals": 65,
+   "n_coast_runs": 21,
+   "seconds": 1077.8950848579407,
+   "seed_score": 19.059693213086604,
+   "history": [
+    {
+     "theta": [
+      -3.1521118880310093,
+      -4.713449292313877,
+      -5.0,
+      -8.0,
+      1.0,
+      1.5,
+      0.0
+     ],
+     "score": 19.059693213086604,
+     "round": 0,
+     "source": "seed",
+     "coast": 183.23631447351462
+    },
+    {
+     "theta": [
+      -3.0,
+      -4.71,
+      -5.0,
+      -8.0,
+      -0.77,
+      1.5,
+      0.0
+     ],
+     "score": 18.87819834897994,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.15,
+      -4.5,
+      -5.0,
+      -8.0,
+      -0.77,
+      1.5,
+      0.0
+     ],
+     "score": 18.584699785998655,
+     "round": 1,
+     "source": "llm",
+     "coast": 175.3730439691781
+    },
+    {
+     "theta": [
+      -2.9,
+      -4.71,
+      -4.8,
+      -8.0,
+      -0.77,
+      1.5,
+      0.0
+     ],
+     "score": 18.872905215035193,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.15,
+      -4.71,
+      -5.0,
+      -7.9,
+      -0.77,
+      1.5,
+      0.0
+     ],
+     "score": 18.877785910632984,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.493218747868642,
+      -3.872148025496541,
+      -3.1711733995835187,
+      -5.762489621709617,
+      2.0508427304374415,
+      -0.5016297794289808,
+      1.4710714353702485
+     ],
+     "score": 20.43900918283986,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -0.7309239647383006,
+      -4.761092485315151,
+      -7.338547303208533,
+      -7.488320263514873,
+      -0.9133399689554598,
+      1.1010540795232213,
+      -2.6188286239866403
+     ],
+     "score": 13.088895375706837,
+     "round": 1,
+     "source": "llm",
+     "coast": 186.1903625922484
+    },
+    {
+     "theta": [
+      -5.76184826464082,
+      -3.0446219996010973,
+      -3.5206898792859374,
+      -9.301352193904167,
+      3.260715706273901,
+      3.5985023603945923,
+      2.9736700496584962
+     ],
+     "score": 27.046676539384823,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.2828892962053104,
+      -7.284730489825079,
+      -5.96519979315444,
+      -9.582113276853963,
+      0.8016739068370065,
+      1.5865642756223943,
+      -1.4395147775668349
+     ],
+     "score": 11.545757166345746,
+     "round": 1,
+     "source": "llm",
+     "coast": 136.4659555408108
+    },
+    {
+     "theta": [
+      -3.0,
+      -4.7,
+      -5.5,
+      -8.0,
+      1.2,
+      1.5,
+      -1.0
+     ],
+     "score": 12.723238612222614,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8,
+      -4.8,
+      -5.8,
+      -8.0,
+      1.5,
+      1.5,
+      -0.5
+     ],
+     "score": 16.926596865565156,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.1,
+      -4.6,
+      -5.2,
+      -8.0,
+      1.0,
+      1.5,
+      -0.8
+     ],
+     "score": 14.015989441089346,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.5,
+      -4.7,
+      -5.6,
+      -8.0,
+      1.3,
+      1.5,
+      -1.2
+     ],
+     "score": 11.530609380307224,
+     "round": 2,
+     "source": "llm",
+     "coast": 115.22452931141629
+    },
+    {
+     "theta": [
+      -3.15,
+      -4.55,
+      -5.4,
+      -8.0,
+      1.1,
+      1.5,
+      -0.9
+     ],
+     "score": 13.264207084853386,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.9,
+      -4.75,
+      -5.7,
+      -8.0,
+      1.4,
+      1.5,
+      -0.6
+     ],
+     "score": 16.16862955682538,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.05,
+      -4.65,
+      -5.3,
+      -8.0,
+      1.25,
+      1.5,
+      -1.1
+     ],
+     "score": 11.993517915479794,
+     "round": 2,
+     "source": "llm",
+     "coast": 112.18915533672605
+    },
+    {
+     "theta": [
+      -2.7,
+      -4.7,
+      -5.9,
+      -8.0,
+      1.6,
+      1.5,
+      -0.4
+     ],
+     "score": 17.410249828990626,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.15,
+      -4.71,
+      -5.0,
+      -8.0,
+      -0.77,
+      1.5,
+      0.0
+     ],
+     "score": 18.882856000550998,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.0,
+      -4.7,
+      -5.2,
+      -8.0,
+      -0.77,
+      1.5,
+      0.0
+     ],
+     "score": 18.86695872119268,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.2,
+      -4.75,
+      -5.1,
+      -8.0,
+      -0.8,
+      1.5,
+      0.0
+     ],
+     "score": 18.929999928541417,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.9,
+      -4.7,
+      -5.0,
+      -7.9,
+      -0.75,
+      1.5,
+      0.0
+     ],
+     "score": 18.859213474626067,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.15,
+      -4.6,
+      -5.1,
+      -7.9,
+      -0.8,
+      1.5,
+      -0.2
+     ],
+     "score": 19.030595197593595,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.05,
+      -4.75,
+      -5.25,
+      -8.0,
+      -0.85,
+      1.5,
+      0.0
+     ],
+     "score": 18.929421727677457,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.15,
+      -4.71,
+      -4.9,
+      -8.0,
+      -0.77,
+      1.5,
+      0.0
+     ],
+     "score": 18.8823324031217,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.85,
+      -4.7,
+      -5.0,
+      -8.0,
+      -0.7,
+      1.5,
+      0.0
+     ],
+     "score": 18.86776677244877,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8,
+      -4.7,
+      -5.4,
+      -8.0,
+      1.3,
+      1.5,
+      -1.3
+     ],
+     "score": 10.937363069874863,
+     "round": 4,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.9,
+      -4.6,
+      -5.5,
+      -8.0,
+      1.35,
+      1.5,
+      -1.4
+     ],
+     "score": 10.594773793804292,
+     "round": 4,
+     "source": "llm",
+     "coast": 131.77788738324668
+    },
+    {
+     "theta": [
+      -2.7,
+      -4.8,
+      -5.3,
+      -8.0,
+      1.25,
+      1.5,
+      -1.5
+     ],
+     "score": 10.70955508377172,
+     "round": 4,
+     "source": "llm",
+     "coast": 145.36598601716676
+    },
+    {
+     "theta": [
+      -3.0,
+      -4.65,
+      -5.55,
+      -8.0,
+      1.32,
+      1.5,
+      -1.35
+     ],
+     "score": 10.715966467410736,
+     "round": 4,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.6,
+      -4.75,
+      -5.45,
+      -8.0,
+      1.38,
+      1.5,
+      -1.25
+     ],
+     "score": 11.348480418740865,
+     "round": 4,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.95,
+      -4.55,
+      -5.48,
+      -8.0,
+      1.28,
+      1.5,
+      -1.45
+     ],
+     "score": 10.440675453941362,
+     "round": 4,
+     "source": "llm",
+     "coast": 138.0791619053678
+    },
+    {
+     "theta": [
+      -2.75,
+      -4.72,
+      -5.42,
+      -8.0,
+      1.33,
+      1.5,
+      -1.38
+     ],
+     "score": 10.72277811521682,
+     "round": 4,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.85,
+      -4.68,
+      -5.52,
+      -8.0,
+      1.31,
+      1.5,
+      -1.42
+     ],
+     "score": 10.588588849602354,
+     "round": 4,
+     "source": "llm",
+     "coast": 134.20043896486277
+    },
+    {
+     "theta": [
+      -2.88,
+      -4.7,
+      -5.55,
+      -8.02,
+      1.26,
+      1.5,
+      -1.43
+     ],
+     "score": 10.552887311823676,
+     "round": 5,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.82,
+      -4.74,
+      -5.58,
+      -8.0,
+      1.3,
+      1.5,
+      -1.4
+     ],
+     "score": 10.662648319478162,
+     "round": 5,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.92,
+      -4.66,
+      -5.52,
+      -7.98,
+      1.24,
+      1.5,
+      -1.47
+     ],
+     "score": 10.502259550041613,
+     "round": 5,
+     "source": "llm",
+     "coast": 140.9197054646147
+    },
+    {
+     "theta": [
+      -2.85,
+      -4.72,
+      -5.56,
+      -8.01,
+      1.28,
+      1.5,
+      -1.42
+     ],
+     "score": 10.597908404681922,
+     "round": 5,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.6342343331911886,
+      -4.407449763838208,
+      -5.0410142879652025,
+      -8.18341828537881,
+      1.2437228104926104,
+      1.557977818553397,
+      -1.5727318746517613
+     ],
+     "score": 10.497621037880618,
+     "round": 5,
+     "source": "llm",
+     "coast": 154.86608049213433
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.8574173064365167,
+      1.526959208598448,
+      -1.2896054977820097
+     ],
+     "score": 10.528112427806688,
+     "round": 5,
+     "source": "llm",
+     "coast": 117.74242386863243
+    },
+    {
+     "theta": [
+      -3.1735959622239003,
+      -4.4355647874825275,
+      -5.497688112763271,
+      -8.435724920260101,
+      1.78,
+      1.7153350968451986,
+      -1.0950056049769905
+     ],
+     "score": 12.521899983519335,
+     "round": 5,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.2990759217422347,
+      -4.964960054238574,
+      -5.500499425158465,
+      -7.940858918855932,
+      1.396915489259805,
+      1.445230911605755,
+      -1.5316183910403056
+     ],
+     "score": 11.27259137330737,
+     "round": 5,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.98,
+      -4.6,
+      -5.5,
+      -8.0,
+      1.3,
+      1.5,
+      -1.4
+     ],
+     "score": 10.541254243112704,
+     "round": 6,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.92,
+      -4.58,
+      -5.45,
+      -8.02,
+      1.32,
+      1.5,
+      -1.42
+     ],
+     "score": 10.519132392101156,
+     "round": 6,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.0,
+      -4.65,
+      -5.55,
+      -7.98,
+      1.28,
+      1.5,
+      -1.38
+     ],
+     "score": 10.59556293784943,
+     "round": 6,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.9,
+      -4.62,
+      -5.52,
+      -8.0,
+      1.34,
+      1.5,
+      -1.41
+     ],
+     "score": 10.580093718577334,
+     "round": 6,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.183762868244514,
+      -4.560079472494957,
+      -5.439201238796957,
+      -7.918931898119092,
+      1.53,
+      1.5463556515820451,
+      -1.4781618658528268
+     ],
+     "score": 10.667594134046956,
+     "round": 6,
+     "source": "llm",
+     "coast": 143.90412995825457
+    },
+    {
+     "theta": [
+      -3.0907330830962265,
+      -4.668425486134305,
+      -5.509708138567334,
+      -8.013731326212826,
+      1.2310365015444567,
+      1.4353413966049626,
+      -1.2957786710742611
+     ],
+     "score": 10.833046684998907,
+     "round": 6,
+     "source": "llm",
+     "coast": 120.60966237746038
+    },
+    {
+     "theta": [
+      -2.924444749243114,
+      -4.559210046317534,
+      -5.366540433602416,
+      -8.13387981574491,
+      1.494104713467542,
+      1.608590377450343,
+      -1.29290831125885
+     ],
+     "score": 11.07947130249827,
+     "round": 6,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8818298140223133,
+      -4.445506701767875,
+      -5.500296695333778,
+      -7.9238789838778905,
+      1.1772058790199458,
+      1.4866979191907015,
+      -1.5169913241694957
+     ],
+     "score": 10.392650640650647,
+     "round": 6,
+     "source": "llm",
+     "coast": 147.09391021013082
+    },
+    {
+     "theta": [
+      -2.88,
+      -4.45,
+      -5.5,
+      -7.92,
+      1.2,
+      1.51,
+      -1.5
+     ],
+     "score": 10.375071031134652,
+     "round": 7,
+     "source": "llm",
+     "coast": 144.56012635336032
+    },
+    {
+     "theta": [
+      -2.88,
+      -4.45,
+      -5.5,
+      -7.92,
+      1.25,
+      1.5,
+      -1.5
+     ],
+     "score": 10.402755856301194,
+     "round": 7,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.88,
+      -4.45,
+      -5.5,
+      -7.92,
+      1.18,
+      1.52,
+      -1.5
+     ],
+     "score": 10.364589903442226,
+     "round": 7,
+     "source": "llm",
+     "coast": 144.39066941031942
+    },
+    {
+     "theta": [
+      -2.88,
+      -4.45,
+      -5.5,
+      -7.92,
+      1.22,
+      1.49,
+      -1.5
+     ],
+     "score": 10.38799363897775,
+     "round": 7,
+     "source": "llm",
+     "coast": 144.76396224478788
+    },
+    {
+     "theta": [
+      -2.9737891676156836,
+      -4.473770401276201,
+      -5.455338910266038,
+      -7.959647253342327,
+      1.165586114549199,
+      1.5370718699198997,
+      -1.6081313653199323
+     ],
+     "score": 10.777355580967921,
+     "round": 7,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.9983775878366883,
+      -4.412174554157715,
+      -5.4570335097020495,
+      -7.972965756608919,
+      1.2059430670087687,
+      1.5158005245119621,
+      -1.5711466622440857
+     ],
+     "score": 10.540469721925213,
+     "round": 7,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.827851802441084,
+      -4.381418944728066,
+      -5.424900566864066,
+      -7.940177835938401,
+      1.2275072328950623,
+      1.5673949166874148,
+      -1.5266317402353575
+     ],
+     "score": 10.41498163173965,
+     "round": 7,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -3.0068298140223133,
+      -4.443191990343507,
+      -5.464194229754988,
+      -7.9624767346567555,
+      1.1811476030046018,
+      1.401580705623959,
+      -1.5085922219206382
+     ],
+     "score": 10.395078939539207,
+     "round": 7,
+     "source": "llm",
+     "coast": 146.47951631166669
+    },
+    {
+     "theta": [
+      -2.85,
+      -4.48,
+      -5.45,
+      -7.95,
+      1.19,
+      1.51,
+      -1.51
+     ],
+     "score": 10.389129672160468,
+     "round": 8,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.89,
+      -4.46,
+      -5.48,
+      -7.93,
+      1.17,
+      1.5,
+      -1.5
+     ],
+     "score": 10.364986850983959,
+     "round": 8,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.87,
+      -4.47,
+      -5.47,
+      -7.94,
+      1.18,
+      1.52,
+      -1.52
+     ],
+     "score": 10.39889940711797,
+     "round": 8,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.86,
+      -4.45,
+      -5.46,
+      -7.96,
+      1.2,
+      1.49,
+      -1.49
+     ],
+     "score": 10.367842963442333,
+     "round": 8,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8702125583905547,
+      -4.465166967802412,
+      -5.4375,
+      -7.95986021121129,
+      1.2226244333981484,
+      1.5464214977233168,
+      -1.5065378773666998
+     ],
+     "score": 10.388915606866071,
+     "round": 8,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8678657671616565,
+      -4.483277141576669,
+      -5.506213508844064,
+      -7.950827636972766,
+      1.1448010233461183,
+      1.4972521977773425,
+      -1.5625
+     ],
+     "score": 10.531349641421889,
+     "round": 8,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8485473173858455,
+      -4.44588166827661,
+      -5.5095315234548305,
+      -7.918307694950257,
+      1.1543427411386156,
+      1.4909293642537258,
+      -1.4839070087683959
+     ],
+     "score": 10.343933349661983,
+     "round": 8,
+     "source": "llm",
+     "coast": 141.8487971895191
+    },
+    {
+     "theta": [
+      -2.8662980188972385,
+      -4.406415424120079,
+      -5.5625,
+      -7.8835519206863856,
+      1.1940688757451443,
+      1.5248049540222886,
+      -1.4740112909228404
+     ],
+     "score": 10.359944810526862,
+     "round": 8,
+     "source": "llm"
+    }
+   ],
+   "llm_log": [
+    {
+     "round": 1,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_q_acc', 'log_q_gyro', 'log_q_ba', 'log_q_bg', 'log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_q_acc: accelerometer white noise PSD, (m/s^2)^2/Hz per axis, default -3.15, allowed [-6.15, -0.15]\n- log_q_gyro: gyroscope white noise PSD, (rad/s)^2/Hz per axis, default -4.71, allowed [-7.71, -1.71]\n- log_q_ba: accelerometer bias random walk PSD, (m/s^2)^2/s per axis, default -5.00, allowed [-8.00, -2.00]\n- log_q_bg: gyroscope bias random walk PSD, (rad/s)^2/s per axis, default -8.00, allowed [-11.00, -5.00]\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 1.00, allowed [-2.00, 4.00]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.50, allowed [-1.50, 4.50]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default 0.00, allowed [-3.00, 3.00]\n\nGPS condition to tune for: nominal. Estimated horizontal GPS white noise sigma_h = 0.41 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 4 window(s) of 30 s in this condition. Lower is better.\n\ncoast_drift_m (shown for the best settings): how far the filter drifts, in metres, after 30 s without any GPS fix; it decides how the filter bridges GPS outages. Among settings whose scores are within a few percent, prefer the lower coast_drift_m.\n\nTried so far (best first):\n{\"setting\": [-3.15, -4.71, -5.0, -8.0, 1.0, 1.5, 0.0], \"score\": 19.06, \"coast_drift_m\": 183.24}\n\nPropose 4 new settings, each different from those tried, that you expect to score lower than the best. Mix refinements of the best with bolder moves. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_q_acc, log_q_gyro, log_q_ba, log_q_bg, log_r_xy, log_r_z, log_r_vel], ...]} with 7 numbers per setting.",
+     "reply": "{\"reasoning\": \"The current score of 19.06m indicates the filter is struggling to trust the GPS updates sufficiently given the high predicted drift (183m), suggesting the process noise on IMU integration might be too conservative or the measurement noise model is misaligned with the actual 0.41m horizontal error. Increasing the GPS horizontal noise (log_r_xy) from 1.0 to a value reflecting the reported 0.41m standard deviation (variance ~0.168, log10 ~ -0.77) should allow the filter to correct position errors more aggressively. Additionally, slightly increasing accelerometer process noise (log_q_acc) from -3.\",\"settings\": [[-3.0, -4.71, -5.0, -8.0, -0.77, 1.5, 0.0], [-3.15, -4.5, -5.0, -8.0, -0.77, 1.5, 0.0], [-2.9, -4.71, -4.8, -8.0, -0.77, 1.5, 0.0], [-3.15, -4.71, -5.0, -7.9, -0.77, 1.5, 0.0]]}",
+     "n_parsed": 4,
+     "n_filled": 0,
+     "n_asked": 4,
+     "n_local": 0,
+     "n_wide": 4,
+     "temperature": 0.8,
+     "trust_radius": null,
+     "tokens_in": 847,
+     "tokens_out": 302,
+     "seconds": 21.659255504608154
+    },
+    {
+     "round": 2,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_q_acc', 'log_q_gyro', 'log_q_ba', 'log_q_bg', 'log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_q_acc: accelerometer white noise PSD, (m/s^2)^2/Hz per axis, default -3.15, allowed [-6.15, -0.15]\n- log_q_gyro: gyroscope white noise PSD, (rad/s)^2/Hz per axis, default -4.71, allowed [-7.71, -1.71]\n- log_q_ba: accelerometer bias random walk PSD, (m/s^2)^2/s per axis, default -5.00, allowed [-8.00, -2.00]\n- log_q_bg: gyroscope bias random walk PSD, (rad/s)^2/s per axis, default -8.00, allowed [-11.00, -5.00]\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 1.00, allowed [-2.00, 4.00]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.50, allowed [-1.50, 4.50]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default 0.00, allowed [-3.00, 3.00]\n\nGPS condition to tune for: nominal. Estimated horizontal GPS white noise sigma_h = 0.41 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 4 window(s) of 30 s in this condition. Lower is better.\n\ncoast_drift_m (shown for the best settings): how far the filter drifts, in metres, after 30 s without any GPS fix; it decides how the filter bridges GPS outages. Among settings whose scores are within a few percent, prefer the lower coast_drift_m.\n\nTried so far (best first):\n{\"setting\": [-3.28, -7.28, -5.97, -9.58, 0.8, 1.59, -1.44], \"score\": 11.546, \"coast_drift_m\": 136.47}\n{\"setting\": [-0.73, -4.76, -7.34, -7.49, -0.91, 1.1, -2.62], \"score\": 13.089, \"coast_drift_m\": 186.19}\n{\"setting\": [-3.15, -4.5, -5.0, -8.0, -0.77, 1.5, 0.0], \"score\": 18.585, \"coast_drift_m\": 175.37}\n{\"setting\": [-2.9, -4.71, -4.8, -8.0, -0.77, 1.5, 0.0], \"score\": 18.873}\n{\"setting\": [-3.15, -4.71, -5.0, -7.9, -0.77, 1.5, 0.0], \"score\": 18.878}\n{\"setting\": [-3.0, -4.71, -5.0, -8.0, -0.77, 1.5, 0.0], \"score\": 18.878}\n{\"setting\": [-3.15, -4.71, -5.0, -8.0, 1.0, 1.5, 0.0], \"score\": 19.06, \"coast_drift_m\": 183.24}\n{\"setting\": [-2.49, -3.87, -3.17, -5.76, 2.05, -0.5, 1.47], \"score\": 20.439}\n{\"setting\": [-5.76, -3.04, -3.52, -9.3, 3.26, 3.6, 2.97], \"score\": 27.047}\n\nPropose 8 new settings, each different from those tried, that you expect to score lower than the best. Mix refinements of the best with bolder moves. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_q_acc, log_q_gyro, log_q_ba, log_q_bg, log_r_xy, log_r_z, log_r_vel], ...]} with 7 numbers per setting.",
+     "reply": "{\n\"reasoning\": \"The best score of 11.546 uses very low accelerometer noise (-3.28) and high position noise (0.8), suggesting the filter trusts the high-rate IMU significantly more than the GPS. However, the coast drift of 136m indicates the IMU bias models are too aggressive or the GPS correction is too weak to anchor the solution during outages. A better strategy is to slightly relax the accelerometer noise to allow better GPS velocity updates while tightening the bias random walks to reduce drift, and increasing position noise variance to prevent over-trusting potentially noisy GPS fixes.\",\n\"settings\": [\n[-3.0, -4.7, -5.5, -8.0, 1.2, 1.5, -1.0],\n[-2.8, -4.8, -5.8, -8.0, 1.5, 1.5, -0.5],\n[-3.1, -4.6, -5.2, -8.0, 1.0, 1.5, -0.8],\n[-2.5, -4.7, -5.6, -8.0, 1.3, 1.5, -1.2],\n[-3.15, -4.55, -5.4, -8.0, 1.1, 1.5, -0.9],\n[-2.9, -4.75, -5.7, -8.0, 1.4, 1.5, -0.6],\n[-3.05, -4.65, -5.3, -8.0, 1.25, 1.5, -1.1],\n[-2.7, -4.7, -5.9, -8.0, 1.6, 1.5, -0.4]\n]\n}",
+     "n_parsed": 8,
+     "n_filled": 0,
+     "n_asked": 8,
+     "n_local": 0,
+     "n_wide": 0,
+     "temperature": 0.7285714285714286,
+     "trust_radius": null,
+     "tokens_in": 1324,
+     "tokens_out": 434,
+     "seconds": 54.25298595428467
+    },
+    {
+     "round": 3,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_q_acc', 'log_q_gyro', 'log_q_ba', 'log_q_bg', 'log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_q_acc: accelerometer white noise PSD, (m/s^2)^2/Hz per axis, default -3.15, allowed [-6.15, -0.15]\n- log_q_gyro: gyroscope white noise PSD, (rad/s)^2/Hz per axis, default -4.71, allowed [-7.71, -1.71]\n- log_q_ba: accelerometer bias random walk PSD, (m/s^2)^2/s per axis, default -5.00, allowed [-8.00, -2.00]\n- log_q_bg: gyroscope bias random walk PSD, (rad/s)^2/s per axis, default -8.00, allowed [-11.00, -5.00]\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 1.00, allowed [-2.00, 4.00]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.50, allowed [-1.50, 4.50]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default 0.00, allowed [-3.00, 3.00]\n\nGPS condition to tune for: nominal. Estimated horizontal GPS white noise sigma_h = 0.41 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 4 window(s) of 30 s in this condition. Lower is better.\n\ncoast_drift_m (shown for the best settings): how far the filter drifts, in metres, after 30 s without any GPS fix; it decides how the filter bridges GPS outages. Among settings whose scores are within a few percent, prefer the lower coast_drift_m.\n\nTried so far (best first):\n{\"setting\": [-2.5, -4.7, -5.6, -8.0, 1.3, 1.5, -1.2], \"score\": 11.531, \"coast_drift_m\": 115.22}\n{\"setting\": [-3.28, -7.28, -5.97, -9.58, 0.8, 1.59, -1.44], \"score\": 11.546, \"coast_drift_m\": 136.47}\n{\"setting\": [-3.05, -4.65, -5.3, -8.0, 1.25, 1.5, -1.1], \"score\": 11.994, \"coast_drift_m\": 112.19}\n{\"setting\": [-3.0, -4.7, -5.5, -8.0, 1.2, 1.5, -1.0], \"score\": 12.723}\n{\"setting\": [-0.73, -4.76, -7.34, -7.49, -0.91, 1.1, -2.62], \"score\": 13.089, \"coast_drift_m\": 186.19}\n{\"setting\": [-3.15, -4.55, -5.4, -8.0, 1.1, 1.5, -0.9], \"score\": 13.264}\n{\"setting\": [-3.1, -4.6, -5.2, -8.0, 1.0, 1.5, -0.8], \"score\": 14.016}\n{\"setting\": [-2.9, -4.75, -5.7, -8.0, 1.4, 1.5, -0.6], \"score\": 16.169}\n{\"setting\": [-2.8, -4.8, -5.8, -8.0, 1.5, 1.5, -0.5], \"score\": 16.927}\n{\"setting\": [-2.7, -4.7, -5.9, -8.0, 1.6, 1.5, -0.4], \"score\": 17.41}\n{\"setting\": [-3.15, -4.5, -5.0, -8.0, -0.77, 1.5, 0.0], \"score\": 18.585, \"coast_drift_m\": 175.37}\n{\"setting\": [-2.9, -4.71, -4.8, -8.0, -0.77, 1.5, 0.0], \"score\": 18.873}\n\nPropose 8 new settings, each different from those tried, that you expect to score lower than the best. Mix refinements of the best with bolder moves. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_q_acc, log_q_gyro, log_q_ba, log_q_bg, log_r_xy, log_r_z, log_r_vel], ...]} with 7 numbers per setting.",
+     "reply": "{\n\"reasoning\": \"The current best score of 11.531 m RMS is high because the filter is under-trusting the GPS (low log_r_xy) while the accelerometer noise (log_q_acc) is set too low, causing the filter to over-correct against small GPS jitter. Increasing log_r_xy to match the true 0.41 m sigma (approx log10(0.168^2) \u2248 -0.77) and slightly raising log_q_acc will allow the GPS to correct drift more effectively without being overwhelmed by noise. Additionally, the high coast drift of 115 m suggests the IMU noise models might be slightly optimistic or the initial covariance is too tight, so we should broaden the IMU\",\n\"settings\": [\n[-3.15, -4.71, -5.0, -8.0, -0.77, 1.5, 0.0],\n[-3.0, -4.7, -5.2, -8.0, -0.77, 1.5, 0.0],\n[-3.2, -4.75, -5.1, -8.0, -0.8, 1.5, 0.0],\n[-2.9, -4.7, -5.0, -7.9, -0.75, 1.5, 0.0],\n[-3.15, -4.6, -5.1, -7.9, -0.8, 1.5, -0.2],\n[-3.05, -4.75, -5.25, -8.0, -0.85, 1.5, 0.0],\n[-3.15, -4.71, -4.9, -8.0, -0.77, 1.5, 0.0],\n[-2.85, -4.7, -5.0, -8.0, -0.7, 1.5, 0.0]\n]\n}",
+     "n_parsed": 8,
+     "n_filled": 0,
+     "n_asked": 8,
+     "n_local": 0,
+     "n_wide": 0,
+     "temperature": 0.6571428571428573,
+     "trust_radius": null,
+     "tokens_in": 1477,
+     "tokens_out": 473,
+     "seconds": 84.52020573616028
+    },
+    {
+     "round": 4,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_q_acc', 'log_q_gyro', 'log_q_ba', 'log_q_bg', 'log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_q_acc: accelerometer white noise PSD, (m/s^2)^2/Hz per axis, default -3.15, allowed [-6.15, -0.15]\n- log_q_gyro: gyroscope white noise PSD, (rad/s)^2/Hz per axis, default -4.71, allowed [-7.71, -1.71]\n- log_q_ba: accelerometer bias random walk PSD, (m/s^2)^2/s per axis, default -5.00, allowed [-8.00, -2.00]\n- log_q_bg: gyroscope bias random walk PSD, (rad/s)^2/s per axis, default -8.00, allowed [-11.00, -5.00]\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 1.00, allowed [-2.00, 4.00]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.50, allowed [-1.50, 4.50]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default 0.00, allowed [-3.00, 3.00]\n\nGPS condition to tune for: nominal. Estimated horizontal GPS white noise sigma_h = 0.41 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 4 window(s) of 30 s in this condition. Lower is better.\n\ncoast_drift_m (shown for the best settings): how far the filter drifts, in metres, after 30 s without any GPS fix; it decides how the filter bridges GPS outages. Among settings whose scores are within a few percent, prefer the lower coast_drift_m.\n\nTried so far (best first):\n{\"setting\": [-2.5, -4.7, -5.6, -8.0, 1.3, 1.5, -1.2], \"score\": 11.531, \"coast_drift_m\": 115.22}\n{\"setting\": [-3.28, -7.28, -5.97, -9.58, 0.8, 1.59, -1.44], \"score\": 11.546, \"coast_drift_m\": 136.47}\n{\"setting\": [-3.05, -4.65, -5.3, -8.0, 1.25, 1.5, -1.1], \"score\": 11.994, \"coast_drift_m\": 112.19}\n{\"setting\": [-3.0, -4.7, -5.5, -8.0, 1.2, 1.5, -1.0], \"score\": 12.723}\n{\"setting\": [-0.73, -4.76, -7.34, -7.49, -0.91, 1.1, -2.62], \"score\": 13.089, \"coast_drift_m\": 186.19}\n{\"setting\": [-3.15, -4.55, -5.4, -8.0, 1.1, 1.5, -0.9], \"score\": 13.264}\n{\"setting\": [-3.1, -4.6, -5.2, -8.0, 1.0, 1.5, -0.8], \"score\": 14.016}\n{\"setting\": [-2.9, -4.75, -5.7, -8.0, 1.4, 1.5, -0.6], \"score\": 16.169}\n{\"setting\": [-2.8, -4.8, -5.8, -8.0, 1.5, 1.5, -0.5], \"score\": 16.927}\n{\"setting\": [-2.7, -4.7, -5.9, -8.0, 1.6, 1.5, -0.4], \"score\": 17.41}\n{\"setting\": [-3.15, -4.5, -5.0, -8.0, -0.77, 1.5, 0.0], \"score\": 18.585, \"coast_drift_m\": 175.37}\n{\"setting\": [-2.9, -4.7, -5.0, -7.9, -0.75, 1.5, 0.0], \"score\": 18.859}\n\nPropose 8 new settings, each different from those tried, that you expect to score lower than the best. Mix refinements of the best with bolder moves. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_q_acc, log_q_gyro, log_q_ba, log_q_bg, log_r_xy, log_r_z, log_r_vel], ...]} with 7 numbers per setting.",
+     "reply": "{\n  \"reasoning\": \"The current best score of 11.531 indicates the filter is slightly over-trusting the IMU compared to the GPS, resulting in a prediction error that barely matches the GPS noise floor. The coast drift of 115m suggests the accelerometer bias random walk (log_q_ba) might be too low (-5.6) relative to the actual sensor noise, causing the filter to under-correct during GPS outages. Increasing log_q_ba slightly while maintaining tight GPS position constraints (log_r_xy near 1.3) should reduce prediction error without sacrificing robustness. We will also test reducing log_r_vel slightly to force the E2\",\"settings\": [[-2.8, -4.7, -5.4, -8.0, 1.3, 1.5, -1.3], [-2.9, -4.6, -5.5, -8.0, 1.35, 1.5, -1.4], [-2.7, -4.8, -5.3, -8.0, 1.25, 1.5, -1.5], [-3.0, -4.65, -5.55, -8.0, 1.32, 1.5, -1.35], [-2.6, -4.75, -5.45, -8.0, 1.38, 1.5, -1.25], [-2.95, -4.55, -5.48, -8.0, 1.28, 1.5, -1.45], [-2.75, -4.72, -5.42, -8.0, 1.33, 1.5, -1.38], [-2.85, -4.68, -5.52, -8.0, 1.31, 1.5, -1.42]]\n}",
+     "n_parsed": 8,
+     "n_filled": 0,
+     "n_asked": 8,
+     "n_local": 0,
+     "n_wide": 0,
+     "temperature": 0.5857142857142857,
+     "trust_radius": null,
+     "tokens_in": 1476,
+     "tokens_out": 456,
+     "seconds": 33.062251567840576
+    },
+    {
+     "round": 5,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_q_acc', 'log_q_gyro', 'log_q_ba', 'log_q_bg', 'log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_q_acc: accelerometer white noise PSD, (m/s^2)^2/Hz per axis, default -3.15, allowed [-3.45, -2.45]\n- log_q_gyro: gyroscope white noise PSD, (rad/s)^2/Hz per axis, default -4.71, allowed [-5.05, -4.05]\n- log_q_ba: accelerometer bias random walk PSD, (m/s^2)^2/s per axis, default -5.00, allowed [-5.98, -4.98]\n- log_q_bg: gyroscope bias random walk PSD, (rad/s)^2/s per axis, default -8.00, allowed [-8.50, -7.50]\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 1.00, allowed [0.78, 1.78]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.50, allowed [1.00, 2.00]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default 0.00, allowed [-1.95, -0.95]\n\nGPS condition to tune for: nominal. Estimated horizontal GPS white noise sigma_h = 0.41 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 4 window(s) of 30 s in this condition. Lower is better.\n\ncoast_drift_m (shown for the best settings): how far the filter drifts, in metres, after 30 s without any GPS fix; it decides how the filter bridges GPS outages. Among settings whose scores are within a few percent, prefer the lower coast_drift_m.\n\nTried so far (best first):\n{\"setting\": [-2.95, -4.55, -5.48, -8.0, 1.28, 1.5, -1.45], \"score\": 10.441, \"coast_drift_m\": 138.08}\n{\"setting\": [-2.85, -4.68, -5.52, -8.0, 1.31, 1.5, -1.42], \"score\": 10.589, \"coast_drift_m\": 134.2}\n{\"setting\": [-2.9, -4.6, -5.5, -8.0, 1.35, 1.5, -1.4], \"score\": 10.595, \"coast_drift_m\": 131.78}\n{\"setting\": [-2.7, -4.8, -5.3, -8.0, 1.25, 1.5, -1.5], \"score\": 10.71}\n{\"setting\": [-3.0, -4.65, -5.55, -8.0, 1.32, 1.5, -1.35], \"score\": 10.716}\n{\"setting\": [-2.75, -4.72, -5.42, -8.0, 1.33, 1.5, -1.38], \"score\": 10.723}\n{\"setting\": [-2.8, -4.7, -5.4, -8.0, 1.3, 1.5, -1.3], \"score\": 10.937}\n{\"setting\": [-2.6, -4.75, -5.45, -8.0, 1.38, 1.5, -1.25], \"score\": 11.348}\n{\"setting\": [-2.5, -4.7, -5.6, -8.0, 1.3, 1.5, -1.2], \"score\": 11.531, \"coast_drift_m\": 115.22}\n{\"setting\": [-3.28, -7.28, -5.97, -9.58, 0.8, 1.59, -1.44], \"score\": 11.546, \"coast_drift_m\": 136.47}\n{\"setting\": [-3.05, -4.65, -5.3, -8.0, 1.25, 1.5, -1.1], \"score\": 11.994, \"coast_drift_m\": 112.19}\n{\"setting\": [-3.0, -4.7, -5.5, -8.0, 1.2, 1.5, -1.0], \"score\": 12.723}\n\nRefine: the allowed ranges above are a trust region around the best setting. Propose 4 new settings inside it, small steps (0.02-0.3 in log10) around the best few, each different from those tried. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_q_acc, log_q_gyro, log_q_ba, log_q_bg, log_r_xy, log_r_z, log_r_vel], ...]} with 7 numbers per setting.",
+     "reply": "{\n  \"reasoning\": \"The best score of 10.441 achieved a low RMS error but suffered from high coast drift (138 m), indicating the process noise (IMU) is too low relative to the GPS measurement noise, causing the filter to trust the IMU too little during updates and drift excessively during outages. The second-best setting improved drift to 134 m with only a slight score increase (10.589), suggesting a balance is needed between process noise and measurement noise to reduce lag without sacrificing accuracy. The current best settings have log_r_xy at 1.28 and log_r_vel at -1.45; slightly lowering the GPS noise varian\",\n  \"settings\": [\n    [-2.88, -4.70, -5.55, -8.02, 1.26, 1.50, -1.43],\n    [-2.82, -4.74, -5.58, -8.00, 1.30, 1.50, -1.40],\n    [-2.92, -4.66, -5.52, -7.98, 1.24, 1.50, -1.47],\n    [-2.85, -4.72, -5.56, -8.01, 1.28, 1.50, -1.42]\n  ]\n}",
+     "n_parsed": 4,
+     "n_filled": 0,
+     "n_asked": 4,
+     "n_local": 4,
+     "n_wide": 0,
+     "temperature": 0.5142857142857143,
+     "trust_radius": 0.5,
+     "tokens_in": 1520,
+     "tokens_out": 338,
+     "seconds": 44.36796951293945
+    },
+    {
+     "round": 6,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_q_acc', 'log_q_gyro', 'log_q_ba', 'log_q_bg', 'log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_q_acc: accelerometer white noise PSD, (m/s^2)^2/Hz per axis, default -3.15, allowed [-3.20, -2.70]\n- log_q_gyro: gyroscope white noise PSD, (rad/s)^2/Hz per axis, default -4.71, allowed [-4.80, -4.30]\n- log_q_ba: accelerometer bias random walk PSD, (m/s^2)^2/s per axis, default -5.00, allowed [-5.73, -5.23]\n- log_q_bg: gyroscope bias random walk PSD, (rad/s)^2/s per axis, default -8.00, allowed [-8.25, -7.75]\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 1.00, allowed [1.03, 1.53]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.50, allowed [1.25, 1.75]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default 0.00, allowed [-1.70, -1.20]\n\nGPS condition to tune for: nominal. Estimated horizontal GPS white noise sigma_h = 0.41 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 4 window(s) of 30 s in this condition. Lower is better.\n\ncoast_drift_m (shown for the best settings): how far the filter drifts, in metres, after 30 s without any GPS fix; it decides how the filter bridges GPS outages. Among settings whose scores are within a few percent, prefer the lower coast_drift_m.\n\nTried so far (best first):\n{\"setting\": [-2.95, -4.55, -5.48, -8.0, 1.28, 1.5, -1.45], \"score\": 10.441, \"coast_drift_m\": 138.08}\n{\"setting\": [-2.63, -4.41, -5.04, -8.18, 1.24, 1.56, -1.57], \"score\": 10.498, \"coast_drift_m\": 154.87}\n{\"setting\": [-2.92, -4.66, -5.52, -7.98, 1.24, 1.5, -1.47], \"score\": 10.502, \"coast_drift_m\": 140.92}\n{\"setting\": [-2.86, -4.34, -5.88, -7.84, 0.86, 1.53, -1.29], \"score\": 10.528}\n{\"setting\": [-2.88, -4.7, -5.55, -8.02, 1.26, 1.5, -1.43], \"score\": 10.553}\n{\"setting\": [-2.85, -4.68, -5.52, -8.0, 1.31, 1.5, -1.42], \"score\": 10.589, \"coast_drift_m\": 134.2}\n{\"setting\": [-2.9, -4.6, -5.5, -8.0, 1.35, 1.5, -1.4], \"score\": 10.595, \"coast_drift_m\": 131.78}\n{\"setting\": [-2.85, -4.72, -5.56, -8.01, 1.28, 1.5, -1.42], \"score\": 10.598}\n{\"setting\": [-2.82, -4.74, -5.58, -8.0, 1.3, 1.5, -1.4], \"score\": 10.663}\n{\"setting\": [-2.7, -4.8, -5.3, -8.0, 1.25, 1.5, -1.5], \"score\": 10.71}\n{\"setting\": [-3.0, -4.65, -5.55, -8.0, 1.32, 1.5, -1.35], \"score\": 10.716}\n{\"setting\": [-2.75, -4.72, -5.42, -8.0, 1.33, 1.5, -1.38], \"score\": 10.723}\n\nRefine: the allowed ranges above are a trust region around the best setting. Propose 4 new settings inside it, small steps (0.02-0.3 in log10) around the best few, each different from those tried. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_q_acc, log_q_gyro, log_q_ba, log_q_bg, log_r_xy, log_r_z, log_r_vel], ...]} with 7 numbers per setting.",
+     "reply": "{\n  \"reasoning\": \"The current best score of 10.441 with a coast drift of 138.08m suggests the filter is slightly over-trusting the IMU dynamics relative to the actual GPS noise, or the GPS noise model is slightly misaligned. Reducing the accelerometer noise (log_q_acc) further or increasing the GPS position noise (log_r_xy) slightly should lower the RMS error by allowing the filter to rely more on the high-accuracy GPS fixes. The vertical noise (log_r_z) and velocity noise (log_r_vel) seem reasonably tuned, but fine-tuning the horizontal position variance around the current 1.28-1.35 range is critical. We will\u63a2\",\n  \"settings\": [\n    [-2.98, -4.60, -5.50, -8.00, 1.30, 1.50, -1.40],\n    [-2.92, -4.58, -5.45, -8.02, 1.32, 1.50, -1.42],\n    [-3.00, -4.65, -5.55, -7.98, 1.28, 1.50, -1.38],\n    [-2.90, -4.62, -5.52, -8.00, 1.34, 1.50, -1.41]\n  ]\n}",
+     "n_parsed": 4,
+     "n_filled": 0,
+     "n_asked": 4,
+     "n_local": 4,
+     "n_wide": 0,
+     "temperature": 0.4428571428571429,
+     "trust_radius": 0.25,
+     "tokens_in": 1526,
+     "tokens_out": 342,
+     "seconds": 88.60486125946045
+    },
+    {
+     "round": 7,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_q_acc', 'log_q_gyro', 'log_q_ba', 'log_q_bg', 'log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_q_acc: accelerometer white noise PSD, (m/s^2)^2/Hz per axis, default -3.15, allowed [-3.01, -2.76]\n- log_q_gyro: gyroscope white noise PSD, (rad/s)^2/Hz per axis, default -4.71, allowed [-4.57, -4.32]\n- log_q_ba: accelerometer bias random walk PSD, (m/s^2)^2/s per axis, default -5.00, allowed [-5.63, -5.38]\n- log_q_bg: gyroscope bias random walk PSD, (rad/s)^2/s per axis, default -8.00, allowed [-8.05, -7.80]\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 1.00, allowed [1.05, 1.30]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.50, allowed [1.36, 1.61]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default 0.00, allowed [-1.64, -1.39]\n\nGPS condition to tune for: nominal. Estimated horizontal GPS white noise sigma_h = 0.41 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 4 window(s) of 30 s in this condition. Lower is better.\n\ncoast_drift_m (shown for the best settings): how far the filter drifts, in metres, after 30 s without any GPS fix; it decides how the filter bridges GPS outages. Among settings whose scores are within a few percent, prefer the lower coast_drift_m.\n\nTried so far (best first):\n{\"setting\": [-2.88, -4.45, -5.5, -7.92, 1.18, 1.49, -1.52], \"score\": 10.393, \"coast_drift_m\": 147.09}\n{\"setting\": [-2.95, -4.55, -5.48, -8.0, 1.28, 1.5, -1.45], \"score\": 10.441, \"coast_drift_m\": 138.08}\n{\"setting\": [-2.63, -4.41, -5.04, -8.18, 1.24, 1.56, -1.57], \"score\": 10.498, \"coast_drift_m\": 154.87}\n{\"setting\": [-2.92, -4.66, -5.52, -7.98, 1.24, 1.5, -1.47], \"score\": 10.502, \"coast_drift_m\": 140.92}\n{\"setting\": [-2.92, -4.58, -5.45, -8.02, 1.32, 1.5, -1.42], \"score\": 10.519}\n{\"setting\": [-2.86, -4.34, -5.88, -7.84, 0.86, 1.53, -1.29], \"score\": 10.528}\n{\"setting\": [-2.98, -4.6, -5.5, -8.0, 1.3, 1.5, -1.4], \"score\": 10.541}\n{\"setting\": [-2.88, -4.7, -5.55, -8.02, 1.26, 1.5, -1.43], \"score\": 10.553}\n{\"setting\": [-2.9, -4.62, -5.52, -8.0, 1.34, 1.5, -1.41], \"score\": 10.58}\n{\"setting\": [-2.85, -4.68, -5.52, -8.0, 1.31, 1.5, -1.42], \"score\": 10.589, \"coast_drift_m\": 134.2}\n{\"setting\": [-2.9, -4.6, -5.5, -8.0, 1.35, 1.5, -1.4], \"score\": 10.595, \"coast_drift_m\": 131.78}\n{\"setting\": [-3.0, -4.65, -5.55, -7.98, 1.28, 1.5, -1.38], \"score\": 10.596}\n\nRefine: the allowed ranges above are a trust region around the best setting. Propose 4 new settings inside it, small steps (0.02-0.3 in log10) around the best few, each different from those tried. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_q_acc, log_q_gyro, log_q_ba, log_q_bg, log_r_xy, log_r_z, log_r_vel], ...]} with 7 numbers per setting.",
+     "reply": "{\n  \"reasoning\": \"The best score of 10.393 is achieved with log_r_xy=1.18 and log_r_z=1.49, indicating the filter currently trusts the GPS slightly less than the true 0.41m sigma_h (which corresponds to ~1.07 variance), causing it to rely too heavily on the IMU during the 30s window. Increasing the GPS noise variances slightly will force the filter to trust the GPS more, reducing the RMS error by correcting the IMU drift more aggressively. The current best settings also show a high coast drift of 147m, suggesting the IMU noise models might be slightly too optimistic, but the primary error source is the mismatch\",\n  \"settings\": [\n    [-2.88, -4.45, -5.5, -7.92, 1.20, 1.51, -1.50],\n    [-2.88, -4.45, -5.5, -7.92, 1.25, 1.50, -1.50],\n    [-2.88, -4.45, -5.5, -7.92, 1.18, 1.52, -1.50],\n    [-2.88, -4.45, -5.5, -7.92, 1.22, 1.49, -1.50]\n  ]\n}",
+     "n_parsed": 4,
+     "n_filled": 0,
+     "n_asked": 4,
+     "n_local": 4,
+     "n_wide": 0,
+     "temperature": 0.3714285714285715,
+     "trust_radius": 0.125,
+     "tokens_in": 1544,
+     "tokens_out": 341,
+     "seconds": 37.506762742996216
+    },
+    {
+     "round": 8,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_q_acc', 'log_q_gyro', 'log_q_ba', 'log_q_bg', 'log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_q_acc: accelerometer white noise PSD, (m/s^2)^2/Hz per axis, default -3.15, allowed [-2.94, -2.82]\n- log_q_gyro: gyroscope white noise PSD, (rad/s)^2/Hz per axis, default -4.71, allowed [-4.51, -4.39]\n- log_q_ba: accelerometer bias random walk PSD, (m/s^2)^2/s per axis, default -5.00, allowed [-5.56, -5.44]\n- log_q_bg: gyroscope bias random walk PSD, (rad/s)^2/s per axis, default -8.00, allowed [-7.98, -7.86]\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 1.00, allowed [1.12, 1.24]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.50, allowed [1.46, 1.58]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default 0.00, allowed [-1.56, -1.44]\n\nGPS condition to tune for: nominal. Estimated horizontal GPS white noise sigma_h = 0.41 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 4 window(s) of 30 s in this condition. Lower is better.\n\ncoast_drift_m (shown for the best settings): how far the filter drifts, in metres, after 30 s without any GPS fix; it decides how the filter bridges GPS outages. Among settings whose scores are within a few percent, prefer the lower coast_drift_m.\n\nTried so far (best first):\n{\"setting\": [-2.88, -4.45, -5.5, -7.92, 1.18, 1.52, -1.5], \"score\": 10.365, \"coast_drift_m\": 144.39}\n{\"setting\": [-2.88, -4.45, -5.5, -7.92, 1.2, 1.51, -1.5], \"score\": 10.375, \"coast_drift_m\": 144.56}\n{\"setting\": [-2.88, -4.45, -5.5, -7.92, 1.22, 1.49, -1.5], \"score\": 10.388, \"coast_drift_m\": 144.76}\n{\"setting\": [-2.88, -4.45, -5.5, -7.92, 1.18, 1.49, -1.52], \"score\": 10.393, \"coast_drift_m\": 147.09}\n{\"setting\": [-3.01, -4.44, -5.46, -7.96, 1.18, 1.4, -1.51], \"score\": 10.395}\n{\"setting\": [-2.88, -4.45, -5.5, -7.92, 1.25, 1.5, -1.5], \"score\": 10.403}\n{\"setting\": [-2.83, -4.38, -5.42, -7.94, 1.23, 1.57, -1.53], \"score\": 10.415}\n{\"setting\": [-2.95, -4.55, -5.48, -8.0, 1.28, 1.5, -1.45], \"score\": 10.441, \"coast_drift_m\": 138.08}\n{\"setting\": [-2.63, -4.41, -5.04, -8.18, 1.24, 1.56, -1.57], \"score\": 10.498, \"coast_drift_m\": 154.87}\n{\"setting\": [-2.92, -4.66, -5.52, -7.98, 1.24, 1.5, -1.47], \"score\": 10.502, \"coast_drift_m\": 140.92}\n{\"setting\": [-2.92, -4.58, -5.45, -8.02, 1.32, 1.5, -1.42], \"score\": 10.519}\n{\"setting\": [-2.86, -4.34, -5.88, -7.84, 0.86, 1.53, -1.29], \"score\": 10.528}\n\nRefine: the allowed ranges above are a trust region around the best setting. Propose 4 new settings inside it, small steps (0.02-0.3 in log10) around the best few, each different from those tried. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_q_acc, log_q_gyro, log_q_ba, log_q_bg, log_r_xy, log_r_z, log_r_vel], ...]} with 7 numbers per setting.",
+     "reply": "{\"reasoning\": \"The current best score of 10.365 m indicates the filter is slightly over-trusting the IMU relative to the actual GPS noise (0.41 m sigma), as the RMS error is significantly higher than the expected GPS noise level. The high coast drift (144 m) suggests the accelerometer bias noise (log_q_ba) is too low (-5.5), causing the filter to over-correct during GPS outages. To improve, we should slightly increase the process noise for accelerometers and biases to allow faster adaptation to GPS updates while reducing the aggressive correction that causes drift. We will also fine-tune the GPS position var\", \"settings\": [[-2.85, -4.48, -5.45, -7.95, 1.19, 1.51, -1.51], [-2.89, -4.46, -5.48, -7.93, 1.17, 1.50, -1.50], [-2.87, -4.47, -5.47, -7.94, 1.18, 1.52, -1.52], [-2.86, -4.45, -5.46, -7.96, 1.20, 1.49, -1.49]]}",
+     "n_parsed": 4,
+     "n_filled": 0,
+     "n_asked": 4,
+     "n_local": 4,
+     "n_wide": 0,
+     "temperature": 0.30000000000000004,
+     "trust_radius": 0.0625,
+     "tokens_in": 1571,
+     "tokens_out": 314,
+     "seconds": 62.13801598548889
+    }
+   ]
+  },
+  "recovery": {
+   "theta": [
+    -2.8618142893360288,
+    -4.3416275593647935,
+    -5.876720957476996,
+    -7.8367278403595595,
+    -0.1425826935634833,
+    1.2415958943476346,
+    -0.8947195266705033
+   ],
+   "score": 7.99202008161218,
+   "sigma_h": 0.722501074128568,
+   "slow_loop": null,
+   "best_source": "llm",
+   "best_round": 3,
+   "llm_parsed_share": 1.0,
+   "n_windows": 1,
+   "windows_s": [
+    [
+     260.74602400000003,
+     279.7149900000004
+    ]
+   ],
+   "n_evals": 27,
+   "n_coast_runs": 0,
+   "seconds": 60.38501787185669,
+   "seed_score": 10.6729023626662,
+   "history": [
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.8574173064365167,
+      1.526959208598448,
+      -1.2896054977820097
+     ],
+     "score": 10.6729023626662,
+     "round": 0,
+     "source": "seed"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      1.0,
+      1.5,
+      -0.2896054977820097
+     ],
+     "score": 10.619844808934204,
+     "round": 0,
+     "source": "seed"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.8574173064365167,
+      1.526959208598448,
+      -1.2896054977820097
+     ],
+     "score": 10.6729023626662,
+     "round": 0,
+     "source": "seed"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.86,
+      1.53,
+      -1.59
+     ],
+     "score": 10.941356707396912,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.954872953344069,
+      1.3705822622783126,
+      -1.1943319427126382
+     ],
+     "score": 10.863763670642747,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      1.0,
+      1.65,
+      -1.59
+     ],
+     "score": 11.336042019329648,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.95,
+      1.53,
+      -1.49
+     ],
+     "score": 11.123387011376618,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      1.7231357561901017,
+      2.4031539904484753,
+      -2.20986000091096
+     ],
+     "score": 13.656516795726947,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      1.0691621287558435,
+      0.6652909466104084,
+      -1.3109753651968696
+     ],
+     "score": 11.352545401053835,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.7222616201081993,
+      1.792206997417947,
+      -0.3064414448458981
+     ],
+     "score": 9.818019885152593,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.10181243443779942,
+      1.4900556849720057,
+      -1.124821832734428
+     ],
+     "score": 8.29921791460685,
+     "round": 1,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.1425826935634833,
+      1.4,
+      -1.05
+     ],
+     "score": 8.15134927538461,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.1425826935634833,
+      1.35,
+      -0.95
+     ],
+     "score": 8.047410567883992,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.65,
+      1.45,
+      -1.15
+     ],
+     "score": 9.941569756125228,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.7,
+      1.48,
+      -1.08
+     ],
+     "score": 9.994237388466109,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.76,
+      1.42,
+      -1.0
+     ],
+     "score": 10.068361888,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.5,
+      1.5,
+      -1.1
+     ],
+     "score": 9.501536805259494,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.1425826935634833,
+      1.3,
+      -0.9
+     ],
+     "score": 7.9968825254675595,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.6461542862639504,
+      1.725873468791824,
+      -1.2518099541900853
+     ],
+     "score": 10.044708570259614,
+     "round": 2,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.12,
+      1.32,
+      -0.92
+     ],
+     "score": 8.058589319114462,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.12,
+      1.38,
+      -0.98
+     ],
+     "score": 8.118988491037868,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.1,
+      1.3,
+      -0.9
+     ],
+     "score": 8.076016731658815,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.14,
+      1.32,
+      -0.94
+     ],
+     "score": 8.042087391204502,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.3574173064365167,
+      1.0469897996757593,
+      -0.6059369750904188
+     ],
+     "score": 8.79847065460159,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      0.19094473436609927,
+      1.4185770185982642,
+      -0.7130536414347767
+     ],
+     "score": 8.490895845067932,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.1425826935634833,
+      1.2415958943476346,
+      -0.8947195266705033
+     ],
+     "score": 7.99202008161218,
+     "round": 3,
+     "source": "llm"
+    },
+    {
+     "theta": [
+      -2.8618142893360288,
+      -4.3416275593647935,
+      -5.876720957476996,
+      -7.8367278403595595,
+      -0.052598318796771404,
+      1.5178837468316666,
+      -0.9849235769682985
+     ],
+     "score": 8.24443763938841,
+     "round": 3,
+     "source": "llm"
+    }
+   ],
+   "llm_log": [
+    {
+     "round": 1,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 0.86, allowed [-0.14, 1.86]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.53, allowed [0.53, 2.53]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default -1.29, allowed [-2.29, -0.29]\n\nGPS condition to tune for: recovery. Estimated horizontal GPS white noise sigma_h = 0.72 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nSettings already chosen for other GPS conditions of this drive:\n- nominal (GPS noise ~0.4 m): [0.86, 1.53, -1.29], score 10.528\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 1 window(s) of 19 s in this condition. Lower is better.\n\nTried so far (best first):\n{\"setting\": [1.0, 1.5, -0.29], \"score\": 10.62}\n{\"setting\": [0.86, 1.53, -1.29], \"score\": 10.673}\n{\"setting\": [0.86, 1.53, -1.29], \"score\": 10.673}\n\nPropose 4 new settings, each different from those tried, that you expect to score lower than the best. Mix refinements of the best with bolder moves. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_r_xy, log_r_z, log_r_vel], ...]} with 3 numbers per setting.",
+     "reply": "{\n\"reasoning\": \"The GPS recovery condition features degraded horizontal noise (0.72 m) compared to nominal (0.41 m), causing the filter to over-trust the noisy GPS updates when velocity noise is underestimated. The best previous attempt failed because it increased horizontal position noise to 1.0 m\u00b2 but still allowed velocity noise to be too high (-0.29), leading to drift; the nominal settings also suffered from this same velocity bias. To improve, we must significantly reduce the velocity noise term to prevent the filter from diverging during GPS outages or recovery transitions while maintaining reasonable,\u7565\",\"settings\": [[0.86, 1.53, -1.59], [0.86, 1.53, -1.29], [1.0, 1.65, -1.59], [0.95, 1.53, -1.49]]}",
+     "n_parsed": 4,
+     "n_filled": 0,
+     "n_asked": 4,
+     "n_local": 0,
+     "n_wide": 4,
+     "temperature": 0.8,
+     "trust_radius": null,
+     "tokens_in": 653,
+     "tokens_out": 204,
+     "seconds": 28.62742805480957
+    },
+    {
+     "round": 2,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 0.86, allowed [-0.14, 1.86]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.53, allowed [0.53, 2.53]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default -1.29, allowed [-2.29, -0.29]\n\nGPS condition to tune for: recovery. Estimated horizontal GPS white noise sigma_h = 0.72 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nSettings already chosen for other GPS conditions of this drive:\n- nominal (GPS noise ~0.4 m): [0.86, 1.53, -1.29], score 10.528\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 1 window(s) of 19 s in this condition. Lower is better.\n\nTried so far (best first):\n{\"setting\": [-0.1, 1.49, -1.12], \"score\": 8.299}\n{\"setting\": [0.72, 1.79, -0.31], \"score\": 9.818}\n{\"setting\": [1.0, 1.5, -0.29], \"score\": 10.62}\n{\"setting\": [0.86, 1.53, -1.29], \"score\": 10.673}\n{\"setting\": [0.86, 1.53, -1.29], \"score\": 10.673}\n{\"setting\": [0.95, 1.37, -1.19], \"score\": 10.864}\n{\"setting\": [0.86, 1.53, -1.59], \"score\": 10.941}\n{\"setting\": [0.95, 1.53, -1.49], \"score\": 11.123}\n{\"setting\": [1.0, 1.65, -1.59], \"score\": 11.336}\n{\"setting\": [1.07, 0.67, -1.31], \"score\": 11.353}\n{\"setting\": [1.72, 2.4, -2.21], \"score\": 13.657}\n\nPropose 8 new settings, each different from those tried, that you expect to score lower than the best. Mix refinements of the best with bolder moves. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_r_xy, log_r_z, log_r_vel], ...]} with 3 numbers per setting.",
+     "reply": "{\n\"reasoning\": \"The best score of 8.299 was achieved by significantly reducing the GPS velocity noise (-1.12) while keeping position noise low (-0.1), suggesting the filter was previously over-trusting the IMU velocity during recovery. The current best setting implies the system should trust the degraded GPS position less (around 0.72m sigma) but place heavy emphasis on correcting velocity errors to prevent drift. New settings should explore a tighter balance where position noise matches the 0.72m sigma estimate (log ~0.76) and velocity noise is aggressive enough to correct the fix-dropout errors without over\",\n\"settings\": [\n[-0.15, 1.40, -1.05],\n[-0.2, 1.35, -0.95],\n[0.65, 1.45, -1.15],\n[0.70, 1.48, -1.08],\n[0.76, 1.42, -1.00],\n[0.50, 1.50, -1.10],\n[-0.30, 1.30, -0.90],\n[0.80, 1.45, -1.02]\n]\n}",
+     "n_parsed": 8,
+     "n_filled": 0,
+     "n_asked": 8,
+     "n_local": 0,
+     "n_wide": 0,
+     "temperature": 0.55,
+     "trust_radius": null,
+     "tokens_in": 912,
+     "tokens_out": 299,
+     "seconds": 15.173260688781738
+    },
+    {
+     "round": 3,
+     "prompt": "Filter: 16-state GPS/IMU EKF, 100 Hz IMU, 0.5 Hz GPS with velocity. Parameters are log10 of variances or PSDs, not of standard deviations: log_r_xy = log10(sigma_axis^2), with sigma_axis = sigma_h / sqrt(2) for white GPS noise (e.g. log_r_xy = 1.0 means sigma_axis = 3.2 m, 2.0 means 10 m). In this order ['log_r_xy', 'log_r_z', 'log_r_vel']:\n- log_r_xy: GPS horizontal position noise variance, m^2 per axis (east, north), default 0.86, allowed [-0.14, 0.36]\n- log_r_z: GPS vertical position noise variance, m^2, default 1.53, allowed [0.80, 1.80]\n- log_r_vel: GPS velocity noise variance, (m/s)^2 per axis, default -1.29, allowed [-1.40, -0.40]\n\nGPS condition to tune for: recovery. Estimated horizontal GPS white noise sigma_h = 0.72 m (2-axis standard deviation; this receiver's normal level: 0.41 m). The estimate sees only the fix-to-fix (white) part of the GPS error, not slowly varying errors.\n\nSettings already chosen for other GPS conditions of this drive:\n- nominal (GPS noise ~0.4 m): [0.86, 1.53, -1.29], score 10.528\n\nScore: RMS in metres of the filter's prediction error against each new GPS fix, over 1 window(s) of 19 s in this condition. Lower is better.\n\nTried so far (best first):\n{\"setting\": [-0.14, 1.3, -0.9], \"score\": 7.997}\n{\"setting\": [-0.14, 1.35, -0.95], \"score\": 8.047}\n{\"setting\": [-0.14, 1.4, -1.05], \"score\": 8.151}\n{\"setting\": [-0.1, 1.49, -1.12], \"score\": 8.299}\n{\"setting\": [0.5, 1.5, -1.1], \"score\": 9.502}\n{\"setting\": [0.72, 1.79, -0.31], \"score\": 9.818}\n{\"setting\": [0.65, 1.45, -1.15], \"score\": 9.942}\n{\"setting\": [0.7, 1.48, -1.08], \"score\": 9.994}\n{\"setting\": [0.65, 1.73, -1.25], \"score\": 10.045}\n{\"setting\": [0.76, 1.42, -1.0], \"score\": 10.068}\n{\"setting\": [1.0, 1.5, -0.29], \"score\": 10.62}\n{\"setting\": [0.86, 1.53, -1.29], \"score\": 10.673}\n\nRefine: the allowed ranges above are a trust region around the best setting. Propose 4 new settings inside it, small steps (0.02-0.3 in log10) around the best few, each different from those tried. Reply in JSON: {\"reasoning\": \"<at most four sentences>\", \"settings\": [[log_r_xy, log_r_z, log_r_vel], ...]} with 3 numbers per setting.",
+     "reply": "{\n  \"reasoning\": \"The best score of 7.997 is achieved with a very tight horizontal noise model (log_r_xy = -0.14), which corresponds to a sigma_h of roughly 0.44 m, closely matching the receiver's normal level. Increasing the horizontal noise variance significantly degrades the score, indicating the filter is currently over-trusting the GPS horizontal updates relative to the IMU. The vertical and velocity settings show less sensitivity in the top results, but the current best setting is already near the lower boundary of the allowed range for horizontal noise. To refine further, we should test slightly less agn\",\n  \"settings\": [\n    [-0.12, 1.32, -0.92],\n    [-0.12, 1.38, -0.98],\n    [-0.10, 1.30, -0.90],\n    [-0.14, 1.32, -0.94]\n  ]\n}",
+     "n_parsed": 4,
+     "n_filled": 0,
+     "n_asked": 4,
+     "n_local": 4,
+     "n_wide": 0,
+     "temperature": 0.30000000000000004,
+     "trust_radius": 0.5,
+     "tokens_in": 951,
+     "tokens_out": 227,
+     "seconds": 8.785594463348389
+    }
+   ],
+   "online_at_s": 279.7149900000004
+  }
+ }
+}

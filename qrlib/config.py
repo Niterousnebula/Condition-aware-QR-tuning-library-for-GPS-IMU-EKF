@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "results" / "main"          # the main scenario; ablations in results/<name>/
 # Standard tuning as in [1]: for these builders the static entry ("Static (gwo)", one Q/R for the whole drive, plain
-# displacement gate) is built without the slow loop, so it is the optimizer as published. Their library and online
+# displacement gate) takes the best score (no CLOSE_TOL), so it is the optimizer as published. Their library and online
 # update use the full suite ("Library + online update (gwo)" = the full GWO system).
 PLAIN_STATIC = ("gwo", "bo")
 TRACE_HZ = 10.0                  # traces saved for the figures
@@ -12,12 +12,13 @@ TRACE_HZ = 10.0                  # traces saved for the figures
 # draws 1-20 ran under earlier designs (6-10 with half their noise power colored, since dropped; 11-15 showed
 # the hard jump gate's failure, and the soft gate below was found on them; 16-20 ran this suite on 2026-12-09,
 # and the LLM's wide start and the plain default EKF came after looking at them). Draws 1-20 also gave every
-# drive the same noise values (make_noisy_gps.SHARED_UP_TO). The reported runs use draws 21-25, white noise as
-# in [1] with each drive's own noise, written by make_noisy_gps.py after this design was frozen (2026-12-13).
+# drive the same noise values (make_noisy_gps.SHARED_UP_TO). Draws 21-25 (2026-12-13 design, all four noise models)
+# won 39 of 60 cells; their losses led to the drift gate, CLOSE_TOL and the corrected rig GPS speed, developed on
+# draws 101-105. The reported runs use draws 26-30, written after this design was frozen (2026-12-21).
 # Stamped into every run folder (run.json); a folder with another stamp counts as not done, so results of an
 # older design are never mixed into the tables. Change it whenever a change alters results.
-DESIGN = "2026-12-13 plain default EKF, LLM wide start, per-drive noise, draws 21-25"
-SEEDS = (21, 22, 23, 24, 25)     # python -m qrlib --seeds; each seed reruns every builder (LLM sampling too)
+DESIGN = "2026-12-21 drift gate, closest-to-THETA0 pick, corrected rig GPS speed, draws 26-30"
+SEEDS = (26, 27, 28, 29, 30)     # python -m qrlib --seeds; each seed reruns every builder (LLM sampling too)
 # seed k runs on noise draw k of the degraded sections (make_noisy_gps.py, data.draw_of), so the spread over
 # seeds covers the GPS noise, not only the search
 
@@ -26,16 +27,19 @@ SEEDS = (21, 22, 23, 24, 25)     # python -m qrlib --seeds; each seed reruns eve
 # 100 Hz, GNSS 0.5 Hz; sections matched to the car's speed, make_noisy_gps.py TIMED). ETH is left out as in
 # paper 1: any outage long enough to matter (65-130 s for 76.2 m of its slow flight) drifts by hundreds of metres.
 # An earlier home drive is not used: its IMU hung loose off the board and its reference was a phone track.
-DATASETS = ("inavwhu/playground00_outages_s0", "inavwhu/street00_outages_s0", "rig/carA_outages_s0", "rig/carB_outages_s0", "rig/carC_outages_s0")
+DATASETS = ("inavwhu/playground00_outages_s0", "inavwhu/street00_outages_s0", "rig/carA_outages_s0", "rig/carB_outages_s0", "rig/carC_outages_s0",
+            "ppc/nagoya_run1", "urbannav/odaiba_660_1241")   # the last two: real GPS only, no sections
 
 # Train = start .. midway between the end of the 5 m section and the start of the 15 m section; test = rest
+SPLIT_FRAC = 0.375      # a drive without sections (PPC, UrbanNav: real GPS only) splits here, about where the
+                        # sectioned drives split (between their 25 % and 50 % sections)
 SPLIT_AFTER_SECTION = 0          # index of the last section inside the training part
 
 # Search space (log10) around THETA0. R (the GPS, which is what changes between conditions): +- 3 decades; the
 # D:\EKF benchmark's +- 2 caps iNav-WHU's log_r_xy at 1.78, while on its 15 m sections the truth's best is
-# ~2.8-3.0. Q (the IMU): +- 3 decades, as in paper 1. Without the slow loop a GPS-only score sees Q's effect
+# ~2.8-3.0. Q (the IMU): +- 3 decades, as in paper 1. A GPS-only score sees Q's effect
 # (coasting) only in part and its picks at +- 3 could drift 35-37 m in 30 s without GPS on iNav-WHU (12-16 m at
-# +- 1; coast_check in score_check.py, a standalone design check outside main.py); the slow loop re-ranks by that drift. At +- 1 GWO's car entries sat on
+# +- 1; coast_check in score_check.py, a standalone design check outside main.py); CLOSE_TOL guards against it. At +- 1 GWO's car entries sat on
 # the bounds (gyro PSD +1, gyro bias walk -1) in 7 of 9 searches, so the range was binding. --narrow-q: +- 1.
 Q_SPAN, R_SPAN = 3.0, 3.0
 PARAM_NAMES = ("log_q_acc", "log_q_gyro", "log_q_ba", "log_q_bg", "log_r_xy", "log_r_z", "log_r_vel")
@@ -49,7 +53,7 @@ GATE_VMAX = 6.0                  # a fix within GATE_VMAX * dt + GATE_MARGIN of 
 GATE_MARGIN = 25.0               # m/s and m (ETH's ground truth tops out near 5 m/s; its raw fixes are off by <= 25 m)
 
 # Vehicle motion model, for drives whose meta says platform "ground_vehicle" (iNav-WHU; the rig cars set nhc and
-# zupt false in their meta: the IMU mounting is not known well enough).
+# zupt false in their meta: the IMU mounting is not known well enough; PPC and UrbanNav set only zupt).
 # Non-holonomic constraint: the velocity in the vehicle frame has no lateral and no vertical part, a pseudo-
 # measurement at NHC_HZ with noise NHC_SIGMA (m/s); the lateral noise also grows with speed by the mounting's yaw
 # uncertainty (meta mount_yaw_sd_deg: v sin(sd)). Zero-velocity update (meta zupt): while an IMU-only detector
@@ -88,6 +92,15 @@ JUMP_N, JUMP_Y = 7, 4
 R_VERT = 1.5                     # vertical GPS noise / horizontal, for every R floor (data.r_floor) and the jump gate
 JUMP_GATE_LABELS = ("nominal", "moderate")
 SEVERITY = ("nominal", "moderate", "heavy", "extreme")
+# Drift gate: a GPS error that drifts slowly (correlated, ramp) has no jitter, so the detector calls it nominal. A
+# reference filter (THETA0 with the GPS position variances DRIFT_R decades up, so it follows the IMU and the motion
+# model and GPS only slowly; it rejects a fix farther than DRIFT_MARGIN + DRIFT_RATE x (time since its last accepted
+# fix) from its prediction) measures each fix's distance d from that prediction. Through the jump gate the fix then
+# gets a variance of at least d^2 / 2 per horizontal axis x DRIFT_TAU / fix interval: an error that lasts DRIFT_TAU
+# is the same one in that many fixes, so together they may weigh as one. Only on drives with the non-holonomic
+# constraint: without it the IMU drifts faster than the GPS error and cannot judge it. GPS and IMU only, causal.
+# DRIFT_TAU: the drives' own GPS error stays correlated for 20-40 s. Set on development draws 101-103.
+DRIFT_R, DRIFT_MARGIN, DRIFT_RATE, DRIFT_TAU = 3.0, 3.0, 0.3, 30.0
 
 # GPS-only score with simulated dropouts: in the scoring windows of the entries that must coast (nominal, recovery,
 # the one-setting entry; build.search) the fixes from 5 to 10 s into each 15 s are hidden, so the score also measures the prediction after coasting on the IMU (what Q decides)
@@ -97,15 +110,15 @@ SCORE_KIND = "innovation"        # "innovation": |z - p_pred|; "delta" (ablation
 # No NIS (consistency) term: GPS error drifts slowly, so NIS against GPS is low for every setting in range and
 # a term pushing it to 1 only lowered Q, costing up to 15 % true error in R/Q sweeps on the training windows.
 SCORE_DROPOUT = True
-# Slow loop: the search above is driven by the fast (innovation) score; at its end the candidates within
-# SLOW_TOL of the best (at most SLOW_K) are re-ranked by their drift over a long coast, GPS only: from each
-# window's start SLOW_ON_S with GPS, SLOW_GAP_S with every fix hidden, then |fix - prediction| over the next
-# SLOW_EVAL_S. The 5 s gaps of the fast score say little about the outages (55-82 s) where the IMU drifts most.
-# Offline searches only (the online update searches R alone). --no-slow: off (ablation).
-SLOW_LOOP = True
+# The pick of an offline search: of the candidates within CLOSE_TOL of the best score, the one closest to THETA0
+# (build.closest). The GPS-only score is nearly flat in Q on several drives (iNav-WHU: 0.25 at its best, 0.28 at
+# THETA0), so the plain best had Q up to 3 decades off at random, and a too large Q follows a drifting GPS again.
+# Set on development draws 101-103 (5, 10 and 20 % tried, 20 % best); it replaced a re-rank of the near-best by their
+# drift over a 30 s coast. Offline searches only (the online update searches R alone). --no-close: off (ablation).
+CLOSEST, CLOSE_TOL = True, 0.20
+# The coasting drift shown to the LLM (LLM_config.COAST_SHOW), GPS only: from each window's start SLOW_ON_S with GPS,
+# SLOW_GAP_S with every fix hidden, then |fix - prediction| over the next SLOW_EVAL_S.
 SLOW_ON_S, SLOW_GAP_S, SLOW_EVAL_S = 10.0, 30.0, 2.0
-SLOW_TOL, SLOW_K = 0.05, 8
-SLOW_MIN_DIST = 0.15             # shortlist spread (decades, max over parameters); 0 = the plain top SLOW_K
 SCORE_DROP_EVERY, SCORE_DROP_AT, SCORE_DROP_S = 15.0, 5.0, 5.0
 
 # Score windows and budgets

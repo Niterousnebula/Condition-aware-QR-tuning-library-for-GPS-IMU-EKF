@@ -9,7 +9,7 @@ Figures 2, 4, 5 and 7 show one noise draw (the lowest reported, draw 21); figure
   drive, noise draw 21.
 - **Fig. 3 (fig3_headline)**: raw GPS, the default EKF (THETA0) and the GWO, BO and LLM systems: horizontal
   RMSE in the 15 m section, on normal GPS, in the 30 s from the first fix after the outage (recovery) and
-  during the outage; mean and standard deviation over the noise draws. Raw GPS has no fixes in the outage.
+  during the outage; mean and standard deviation over the noise draws. Raw GPS holds its last fix through the outage.
   Each panel has its own scale (the rig cars run without a motion model, so their outage errors are large).
 - **Fig. 4 (fig4_test_error)**: horizontal error over the test part, noise draw 21: the default EKF
   (THETA0) and the GWO, BO and LLM systems. Errors below 1 cm are off the axis. Means over all draws: Fig. 3.
