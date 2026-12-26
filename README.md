@@ -525,6 +525,7 @@ python main.py --smoke         # a short check that the setup works
 python main.py                 # then the full run
 ```
 
+- **On an HPC node, use `hpc_run.ipynb`.** It sets up the project, runs the short check, runs both halves in the background, resumes after a session ends, and packs the results.
 - **`main.py` needs no LLM.** The last full run took about 17 h on an RTX 4060 laptop; `--plan` prints a lower figure from an older timing. It can be stopped and restarted.
 - **`llm_main.py` needs llama.cpp's `llama-server` and `Qwen_Qwen3.5-9B-Q4_K_M.gguf`.** Start the server with the command below and leave it running, or set the two paths in `LLAMA_SERVER` in `main.py`. Run it after `main.py`, not alongside.
 - **Draws 26–30 are the final test.** Do not change `qrlib/config.py` or the method after seeing their results, and report them as they come out.
@@ -598,6 +599,7 @@ Shaded bands mark the GPS sections at their exact start and end.
 | Path | Holds |
 |---|---|
 | `main.py` | The whole experiment in one resumable command |
+| `hpc_run.ipynb` | The full run as a notebook for a Linux GPU node |
 | `reset.py` | Deletes generated results |
 | `fix_rig_speed.py` | Rebuilds the rig drives with each GPS fix's own speed |
 | `make_noisy_gps.py` | The noise draws of the degraded sections (`--noise white`, `gm`, `ramp` or `t3`) |

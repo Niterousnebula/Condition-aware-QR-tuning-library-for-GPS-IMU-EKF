@@ -46,6 +46,9 @@ def run_parallel(a, root, drives, log):
         if getattr(a, flag):
             args.append("--" + flag.replace("_", "-"))
     n = min(a.jobs, len(drives))
+    # the cores this job may use: on a shared cluster node os.cpu_count() counts every job's cores
+    cpus = int(os.environ.get("QRLIB_CPUS") or 0) or (
+        len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 2)
     waiting, running, retry, failed = [(ds, 1) for ds in drives], {}, [], []
     while waiting or running or retry:
         if not waiting and not running:                # the crashed drives, one at a time
@@ -54,7 +57,7 @@ def run_parallel(a, root, drives, log):
             ds, attempt = waiting.pop(0)
             path = root / f"run_{runs.slug(ds)}.log"
             f = open(path, "a", encoding="utf-8")
-            env = {**os.environ, "QRLIB_THREADS": str(max(1, (os.cpu_count() or 2) // n))}
+            env = {**os.environ, "QRLIB_THREADS": str(max(1, cpus // n))}
             force = ["--force"] if a.force and attempt == 1 else []
             p = subprocess.Popen([sys.executable, "-m", "qrlib", *args, *force, "--datasets", ds], cwd=C.ROOT,
                                  env=env, stdout=f, stderr=subprocess.STDOUT)
