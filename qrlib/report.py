@@ -160,7 +160,6 @@ THETA0 = "Baseline THETA0"
 DETECTOR_R = "Detector R (no tuning)"            # evaluate.DETECTOR_R
 UNTUNED = "Suite (no tuning)"                      # evaluate.UNTUNED
 SAGE_HUSA = "Sage-Husa (adaptive R)"             # evaluate.SAGE_HUSA
-RAW_FIX_ERROR = "Raw GPS (fix error)"            # evaluate.RAW_FIX_ERROR
 # the five methods of the main comparison, in table order
 BENCH = [("Raw GPS", "Raw GPS"), (THETA0, "Default EKF (THETA0)"), (FULL_GWO, "GWO system"),
          (FULL_BO, "BO system"), (FULL, "LLM system")]
@@ -688,8 +687,7 @@ def table_noise(root, builders):
     """The benchmark over all four GPS error models (descriptive, no test): each full system's RMSE reduction against
     the default EKF across the drives, per error model and pooled (a drive's mean log ratio over the models is one
     unit), and the cells (drive x model) where the best system's mean beats raw GPS and the default EKF, next to the
-    same count for the suite on THETA0 with no tuning: the difference is what the tuned library adds. The last column
-    counts the best system's cells again with raw GPS charged only its latest fix's own error (RAW_FIX_ERROR)."""
+    same count for the suite on THETA0 with no tuning: the difference is what the tuned library adds."""
     mets = {n: load(root.parent / r)[0] for n, r in NOISE_ROOTS if (root.parent / r).exists()}
     mets = {n: m for n, m in mets.items() if not m.empty}
     if len(mets) < 2:
@@ -698,7 +696,7 @@ def table_noise(root, builders):
     out = []
     for name, ms in [*((n, [m]) for n, m in mets.items()), ("All four" if len(mets) == 4 else "All", list(mets.values()))]:
         for col, lab in BENCH_METRICS:
-            row, won, untuned, by_fix, cells = {"Noise": name, "Section": lab}, 0, 0, 0, 0
+            row, won, untuned, cells = {"Noise": name, "Section": lab}, 0, 0, 0
             for b, s in zip(builders, systems):
                 per = [[v.mean() for m in ms if len(v := log_ratio(m, ds, s, THETA0, col))] for ds in drives(ms[0])]
                 row[f"{BUILDER[b]} system vs default EKF"] = reduction(np.array([np.mean(p) for p in per if p]))
@@ -708,11 +706,9 @@ def table_noise(root, builders):
                 ref = w[["Raw GPS", THETA0]].min(axis=1)
                 won += int((w[systems].min(axis=1) < ref).sum())
                 untuned += int((w[UNTUNED] < ref).sum()) if UNTUNED in w else 0
-                by_fix += int((w[systems].min(axis=1) < w[[RAW_FIX_ERROR, THETA0]].min(axis=1)).sum()) if RAW_FIX_ERROR in w else 0
                 cells += len(w)
             out.append({**row, "Best system beats both": f"{won}/{cells}",
-                        "Suite, no tuning, beats both": f"{untuned}/{cells}",
-                        "Best system beats both, raw GPS by fix error": f"{by_fix}/{cells}"})
+                        "Suite, no tuning, beats both": f"{untuned}/{cells}"})
     return pd.DataFrame(out)
 
 
@@ -817,8 +813,7 @@ def main():
                   *(["**Table 4. All four GPS error models** (Section 4.3). Descriptive, no test. RMSE reduction against "
                      "the default EKF across the drives (positive = lower error), 95 % t-interval; pooled rows average "
                      "each drive over the models first. Last columns: drive x model cells where the best system's mean "
-                     "beats both raw GPS and the default EKF; the same for the suite with no tuning; and the first count "
-                     "again with raw GPS charged only its latest fix's own error between fixes (Section 4.4).", "", noise.to_markdown(index=False), ""]
+                     "beats both raw GPS and the default EKF, and the same for the suite with no tuning.", "", noise.to_markdown(index=False), ""]
                     if not noise.empty else []),
                   "Per-drive effects, controls, ablations, tuner and LLM cost, detector: "
                   "`results/main/paper/tables/all.md`.", ""]

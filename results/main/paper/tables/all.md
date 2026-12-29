@@ -1,51 +1,51 @@
 # Q/R library: paper tables
 Root: results\main; seeds 21, 22, 23, 24, 25; main builder llm.
 
-## Does each full system beat raw GPS and the default EKF (THETA0)? Mean RMSE (m) over the noise draws, reduction against each (+ = lower error), draws on which it beats both (raw GPS holds its last fix through gaps and the outage)
+## Does each full system beat raw GPS and the default EKF (THETA0)? Mean RMSE (m) over the noise draws, reduction against each (+ = lower error), draws on which it beats both (raw GPS holds each fix until the next one)
 
 | Drive                    | Section                     |   Raw GPS |   Default EKF | LLM system                                             | GWO system                                             | BO system                                              |
 |:-------------------------|:----------------------------|----------:|--------------:|:-------------------------------------------------------|:-------------------------------------------------------|:-------------------------------------------------------|
-| i2Nav-Robot playground00 | 5 m section (training part) |      4.84 |          2.16 | 1.90 (GPS +61 %, EKF +12 %); beats both on 4/5 draws   | 1.97 (GPS +59 %, EKF +9 %); beats both on 4/5 draws    | 1.78 (GPS +63 %, EKF +18 %); beats both on 4/5 draws   |
-| i2Nav-Robot playground00 | 15 m section                |     15.71 |          7.71 | 5.20 (GPS +67 %, EKF +33 %); beats both on 5/5 draws   | 4.90 (GPS +69 %, EKF +36 %); beats both on 5/5 draws   | 5.19 (GPS +67 %, EKF +33 %); beats both on 5/5 draws   |
+| i2Nav-Robot playground00 | 5 m section (training part) |      4.88 |          2.16 | 1.90 (GPS +61 %, EKF +12 %); beats both on 4/5 draws   | 1.97 (GPS +60 %, EKF +9 %); beats both on 4/5 draws    | 1.78 (GPS +64 %, EKF +18 %); beats both on 4/5 draws   |
+| i2Nav-Robot playground00 | 15 m section                |     15.7  |          7.71 | 5.20 (GPS +67 %, EKF +33 %); beats both on 5/5 draws   | 4.90 (GPS +69 %, EKF +36 %); beats both on 5/5 draws   | 5.19 (GPS +67 %, EKF +33 %); beats both on 5/5 draws   |
 | i2Nav-Robot playground00 | Outage                      |     44.06 |          3.47 | 2.38 (GPS +95 %, EKF +31 %); beats both on 3/5 draws   | 2.72 (GPS +94 %, EKF +22 %); beats both on 2/5 draws   | 2.27 (GPS +95 %, EKF +35 %); beats both on 2/5 draws   |
 | i2Nav-Robot street00     | 5 m section (training part) |      5.3  |          2.76 | 2.36 (GPS +56 %, EKF +14 %); beats both on 4/5 draws   | 2.24 (GPS +58 %, EKF +19 %); beats both on 5/5 draws   | 2.24 (GPS +58 %, EKF +19 %); beats both on 4/5 draws   |
-| i2Nav-Robot street00     | 15 m section                |     14.36 |          6.93 | 3.07 (GPS +79 %, EKF +56 %); beats both on 5/5 draws   | 3.43 (GPS +76 %, EKF +50 %); beats both on 5/5 draws   | 3.52 (GPS +76 %, EKF +49 %); beats both on 5/5 draws   |
-| i2Nav-Robot street00     | Outage                      |     44.06 |          2.25 | 1.62 (GPS +96 %, EKF +28 %); beats both on 5/5 draws   | 1.89 (GPS +96 %, EKF +16 %); beats both on 4/5 draws   | 3.40 (GPS +92 %, EKF -51 %); beats both on 1/5 draws   |
-| Rig car A                | 5 m section (training part) |      8.36 |          9.36 | 7.25 (GPS +13 %, EKF +23 %); beats both on 5/5 draws   | 7.04 (GPS +16 %, EKF +25 %); beats both on 5/5 draws   | 9.38 (GPS -12 %, EKF -0 %); beats both on 3/5 draws    |
-| Rig car A                | 15 m section                |     14.64 |         10.61 | 13.04 (GPS +11 %, EKF -23 %); beats both on 0/5 draws  | 13.10 (GPS +10 %, EKF -24 %); beats both on 0/5 draws  | 17.42 (GPS -19 %, EKF -64 %); beats both on 0/5 draws  |
-| Rig car A                | Outage                      |    384.77 |        456.56 | 236.48 (GPS +39 %, EKF +48 %); beats both on 5/5 draws | 201.91 (GPS +48 %, EKF +56 %); beats both on 5/5 draws | 231.52 (GPS +40 %, EKF +49 %); beats both on 5/5 draws |
-| Rig car B                | 5 m section (training part) |      5.67 |          6.36 | 8.89 (GPS -57 %, EKF -40 %); beats both on 0/5 draws   | 7.28 (GPS -28 %, EKF -14 %); beats both on 0/5 draws   | 7.71 (GPS -36 %, EKF -21 %); beats both on 0/5 draws   |
-| Rig car B                | 15 m section                |     15.93 |         10.57 | 9.53 (GPS +40 %, EKF +10 %); beats both on 3/5 draws   | 9.64 (GPS +39 %, EKF +9 %); beats both on 3/5 draws    | 8.63 (GPS +46 %, EKF +18 %); beats both on 5/5 draws   |
-| Rig car B                | Outage                      |    286.55 |        198.36 | 352.55 (GPS -23 %, EKF -78 %); beats both on 1/5 draws | 235.17 (GPS +18 %, EKF -19 %); beats both on 3/5 draws | 137.76 (GPS +52 %, EKF +31 %); beats both on 4/5 draws |
-| Rig car C                | 5 m section (training part) |     10.79 |         11.51 | 10.70 (GPS +1 %, EKF +7 %); beats both on 4/5 draws    | 10.37 (GPS +4 %, EKF +10 %); beats both on 5/5 draws   | 10.39 (GPS +4 %, EKF +10 %); beats both on 4/5 draws   |
-| Rig car C                | 15 m section                |     14.58 |         10.29 | 9.27 (GPS +36 %, EKF +10 %); beats both on 5/5 draws   | 9.09 (GPS +38 %, EKF +12 %); beats both on 4/5 draws   | 9.34 (GPS +36 %, EKF +9 %); beats both on 4/5 draws    |
-| Rig car C                | Outage                      |    284.57 |        596.46 | 348.26 (GPS -22 %, EKF +42 %); beats both on 2/5 draws | 552.79 (GPS -94 %, EKF +7 %); beats both on 2/5 draws  | 410.37 (GPS -44 %, EKF +31 %); beats both on 2/5 draws |
+| i2Nav-Robot street00     | 15 m section                |     14.38 |          6.93 | 3.07 (GPS +79 %, EKF +56 %); beats both on 5/5 draws   | 3.43 (GPS +76 %, EKF +50 %); beats both on 5/5 draws   | 3.52 (GPS +76 %, EKF +49 %); beats both on 5/5 draws   |
+| i2Nav-Robot street00     | Outage                      |     44.07 |          2.25 | 1.62 (GPS +96 %, EKF +28 %); beats both on 5/5 draws   | 1.89 (GPS +96 %, EKF +16 %); beats both on 4/5 draws   | 3.40 (GPS +92 %, EKF -51 %); beats both on 1/5 draws   |
+| Rig car A                | 5 m section (training part) |     13.88 |          9.36 | 7.25 (GPS +48 %, EKF +23 %); beats both on 5/5 draws   | 7.04 (GPS +49 %, EKF +25 %); beats both on 5/5 draws   | 9.38 (GPS +32 %, EKF -0 %); beats both on 3/5 draws    |
+| Rig car A                | 15 m section                |     23.23 |         10.61 | 13.04 (GPS +44 %, EKF -23 %); beats both on 0/5 draws  | 13.10 (GPS +44 %, EKF -24 %); beats both on 0/5 draws  | 17.42 (GPS +25 %, EKF -64 %); beats both on 0/5 draws  |
+| Rig car A                | Outage                      |    386.23 |        456.56 | 236.48 (GPS +39 %, EKF +48 %); beats both on 5/5 draws | 201.91 (GPS +48 %, EKF +56 %); beats both on 5/5 draws | 231.52 (GPS +40 %, EKF +49 %); beats both on 5/5 draws |
+| Rig car B                | 5 m section (training part) |     17.7  |          6.36 | 8.89 (GPS +50 %, EKF -40 %); beats both on 0/5 draws   | 7.28 (GPS +59 %, EKF -14 %); beats both on 1/5 draws   | 7.71 (GPS +56 %, EKF -21 %); beats both on 2/5 draws   |
+| Rig car B                | 15 m section                |     24.07 |         10.57 | 9.53 (GPS +60 %, EKF +10 %); beats both on 3/5 draws   | 9.64 (GPS +60 %, EKF +9 %); beats both on 3/5 draws    | 8.63 (GPS +64 %, EKF +18 %); beats both on 5/5 draws   |
+| Rig car B                | Outage                      |    287.18 |        198.36 | 352.55 (GPS -23 %, EKF -78 %); beats both on 1/5 draws | 235.17 (GPS +18 %, EKF -19 %); beats both on 3/5 draws | 137.76 (GPS +52 %, EKF +31 %); beats both on 4/5 draws |
+| Rig car C                | 5 m section (training part) |     12.63 |         11.51 | 10.70 (GPS +15 %, EKF +7 %); beats both on 5/5 draws   | 10.37 (GPS +18 %, EKF +10 %); beats both on 5/5 draws  | 10.39 (GPS +18 %, EKF +10 %); beats both on 5/5 draws  |
+| Rig car C                | 15 m section                |     27.99 |         10.29 | 9.27 (GPS +67 %, EKF +10 %); beats both on 5/5 draws   | 9.09 (GPS +68 %, EKF +12 %); beats both on 4/5 draws   | 9.34 (GPS +67 %, EKF +9 %); beats both on 4/5 draws    |
+| Rig car C                | Outage                      |    285.06 |        596.46 | 348.26 (GPS -22 %, EKF +42 %); beats both on 2/5 draws | 552.79 (GPS -94 %, EKF +7 %); beats both on 2/5 draws  | 410.37 (GPS -44 %, EKF +31 %); beats both on 2/5 draws |
 
 ## Benchmark: the GWO, BO and LLM systems at the three GPS sections, horizontal RMSE (m), mean ± std over noise draws (the 5 m section is in the training part: in-sample)
 
 | Drive                    | Method               | 5 m section (training part)   | 15 m section   | Outage          |
 |:-------------------------|:---------------------|:------------------------------|:---------------|:----------------|
-| i2Nav-Robot playground00 | Raw GPS              | 4.84 ± 0.12                   | 15.71 ± 0.71   | 44.06           |
+| i2Nav-Robot playground00 | Raw GPS              | 4.88 ± 0.14                   | 15.70 ± 0.74   | 44.06           |
 | i2Nav-Robot playground00 | Default EKF (THETA0) | 2.16 ± 0.21                   | 7.71 ± 1.04    | 3.47 ± 2.13     |
 | i2Nav-Robot playground00 | GWO system           | 1.97 ± 0.78                   | 4.90 ± 1.69    | 2.72 ± 0.95     |
 | i2Nav-Robot playground00 | BO system            | 1.78 ± 0.71                   | 5.19 ± 1.63    | 2.27 ± 0.93     |
 | i2Nav-Robot playground00 | LLM system           | 1.90 ± 0.88                   | 5.20 ± 1.52    | 2.38 ± 0.58     |
-| i2Nav-Robot street00     | Raw GPS              | 5.30 ± 0.19                   | 14.36 ± 1.26   | 44.06           |
+| i2Nav-Robot street00     | Raw GPS              | 5.30 ± 0.14                   | 14.38 ± 1.27   | 44.07           |
 | i2Nav-Robot street00     | Default EKF (THETA0) | 2.76 ± 0.41                   | 6.93 ± 1.30    | 2.25 ± 0.02     |
 | i2Nav-Robot street00     | GWO system           | 2.24 ± 0.68                   | 3.43 ± 1.88    | 1.89 ± 1.70     |
 | i2Nav-Robot street00     | BO system            | 2.24 ± 0.73                   | 3.52 ± 1.64    | 3.40 ± 1.80     |
 | i2Nav-Robot street00     | LLM system           | 2.36 ± 0.67                   | 3.07 ± 1.45    | 1.62 ± 0.25     |
-| Rig car A                | Raw GPS              | 8.36 ± 0.47                   | 14.64 ± 2.67   | 384.77          |
+| Rig car A                | Raw GPS              | 13.88 ± 0.34                  | 23.23 ± 2.82   | 386.23          |
 | Rig car A                | Default EKF (THETA0) | 9.36 ± 0.69                   | 10.61 ± 1.53   | 456.56 ± 73.37  |
 | Rig car A                | GWO system           | 7.04 ± 1.05                   | 13.10 ± 2.16   | 201.91 ± 68.68  |
 | Rig car A                | BO system            | 9.38 ± 2.45                   | 17.42 ± 8.85   | 231.52 ± 144.36 |
 | Rig car A                | LLM system           | 7.25 ± 1.17                   | 13.04 ± 0.99   | 236.48 ± 90.81  |
-| Rig car B                | Raw GPS              | 5.67 ± 0.65                   | 15.93 ± 2.12   | 286.55          |
+| Rig car B                | Raw GPS              | 17.70 ± 0.59                  | 24.07 ± 1.23   | 287.18          |
 | Rig car B                | Default EKF (THETA0) | 6.36 ± 0.28                   | 10.57 ± 1.42   | 198.36 ± 14.70  |
 | Rig car B                | GWO system           | 7.28 ± 0.95                   | 9.64 ± 2.98    | 235.17 ± 144.13 |
 | Rig car B                | BO system            | 7.71 ± 1.92                   | 8.63 ± 2.27    | 137.76 ± 78.32  |
 | Rig car B                | LLM system           | 8.89 ± 2.55                   | 9.53 ± 2.64    | 352.55 ± 181.28 |
-| Rig car C                | Raw GPS              | 10.79 ± 0.52                  | 14.58 ± 1.70   | 284.57          |
+| Rig car C                | Raw GPS              | 12.63 ± 0.42                  | 27.99 ± 1.17   | 285.06          |
 | Rig car C                | Default EKF (THETA0) | 11.51 ± 0.73                  | 10.29 ± 1.20   | 596.46 ± 4.93   |
 | Rig car C                | GWO system           | 10.37 ± 0.51                  | 9.09 ± 1.24    | 552.79 ± 412.46 |
 | Rig car C                | BO system            | 10.39 ± 0.46                  | 9.34 ± 1.02    | 410.37 ± 244.91 |
@@ -143,16 +143,16 @@ Root: results\main; seeds 21, 22, 23, 24, 25; main builder llm.
 | White        | 5 m section (training part) | +8 % [-22, +30]             | +12 % [-8, +28]             | +8 % [-13, +26]            | 4/5                      |
 | White        | 15 m section                | +24 % [-28, +55]            | +24 % [-25, +54]            | +20 % [-38, +54]           | 4/5                      |
 | White        | Outage                      | +28 % [-34, +61]            | +28 % [-9, +53]             | +33 % [-12, +59]           | 4/5                      |
-| Student-t    | 5 m section (training part) | +6 % [-50, +41]             | +15 % [-15, +37]            | +20 % [-9, +41]            | 3/5                      |
+| Student-t    | 5 m section (training part) | +6 % [-50, +41]             | +15 % [-15, +37]            | +20 % [-9, +41]            | 4/5                      |
 | Student-t    | 15 m section                | +25 % [-76, +68]            | +30 % [-42, +66]            | +29 % [-36, +63]           | 4/5                      |
 | Student-t    | Outage                      | +28 % [-33, +61]            | +38 % [-5, +64]             | +44 % [+1, +69]            | 5/5                      |
-| Gauss-Markov | 5 m section (training part) | +3 % [-11, +15]             | +6 % [-5, +15]              | +4 % [-8, +14]             | 0/5                      |
+| Gauss-Markov | 5 m section (training part) | +3 % [-11, +15]             | +6 % [-5, +15]              | +4 % [-8, +14]             | 3/5                      |
 | Gauss-Markov | 15 m section                | +2 % [-16, +18]             | +1 % [-16, +16]             | +1 % [-19, +18]            | 3/5                      |
 | Gauss-Markov | Outage                      | +20 % [-39, +54]            | +16 % [-108, +66]           | +13 % [-115, +65]          | 5/5                      |
-| Ramp         | 5 m section (training part) | -0 % [-15, +13]             | +5 % [-11, +19]             | +7 % [-7, +19]             | 2/5                      |
+| Ramp         | 5 m section (training part) | -0 % [-15, +13]             | +5 % [-11, +19]             | +7 % [-7, +19]             | 3/5                      |
 | Ramp         | 15 m section                | -0 % [-10, +9]              | -1 % [-8, +6]               | -3 % [-8, +1]              | 2/5                      |
 | Ramp         | Outage                      | -25 % [-221, +52]           | +15 % [-221, +78]           | -20 % [-270, +61]          | 3/5                      |
-| All four     | 5 m section (training part) | +4 % [-21, +24]             | +10 % [-5, +22]             | +10 % [-3, +21]            | 9/20                     |
+| All four     | 5 m section (training part) | +4 % [-21, +24]             | +10 % [-5, +22]             | +10 % [-3, +21]            | 14/20                    |
 | All four     | 15 m section                | +14 % [-23, +39]            | +15 % [-17, +38]            | +13 % [-19, +36]           | 13/20                    |
 | All four     | Outage                      | +15 % [-45, +51]            | +25 % [-43, +61]            | +21 % [-52, +59]           | 17/20                    |
 

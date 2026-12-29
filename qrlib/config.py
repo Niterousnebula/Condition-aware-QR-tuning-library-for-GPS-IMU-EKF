@@ -13,7 +13,7 @@ TRACE_HZ = 10.0                  # traces saved for the figures
 # the hard jump gate's failure, and the soft gate below was found on them; 16-20 ran this suite on 2026-12-09,
 # and the LLM's wide start and the plain default EKF came after looking at them). Draws 1-20 also gave every
 # drive the same noise values (make_noisy_gps.SHARED_UP_TO). Draws 21-25 (2026-12-13 design, all four noise models)
-# won 39 of 60 cells; their losses led to the drift gate, CLOSE_TOL and the corrected rig GPS speed, developed on
+# won 44 of 60 cells; their losses led to the drift gate, CLOSE_TOL and the corrected rig GPS speed, developed on
 # draws 101-105. The reported runs use draws 26-30, written the day before this design was frozen (2026-12-21); no choice used them.
 # Stamped into every run folder (run.json); a folder with another stamp counts as not done, so results of an
 # older design are never mixed into the tables. Change it whenever a change alters results.

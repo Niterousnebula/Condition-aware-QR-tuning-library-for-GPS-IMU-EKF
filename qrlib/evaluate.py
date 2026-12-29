@@ -14,7 +14,7 @@ DETECTOR_R = "Detector R (no tuning)"
 UNTUNED = "Suite (no tuning)"
 SAGE_HUSA = "Sage-Husa (adaptive R)"
 RAW_GPS = "last fix held until the next"           # how the Raw GPS row is scored (metrics), stamped in run.json
-RAW_FIX_ERROR = "Raw GPS (fix error)"              # the scoring before 2026-12-30, kept as its own row (metrics)
+RAW_FIX_ERROR = "Raw GPS (fix error)"              # the fixes' own error, for the comparison under good GPS
 RAW_GAP_FIXES = 3                                  # a gap: more than this many nominal fix intervals without a fix
 SAGE_HUSA_B = 0.98                                 # forgetting factor of the classical adaptive-R filter [3]
 
