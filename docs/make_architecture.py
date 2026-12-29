@@ -66,7 +66,7 @@ badge(X + 8, 29.8, 1)
 wire([(CX, 26.6), (CX, 25.3)])
 # the library as a range of GPS conditions
 bx0, bx1, by0, by1 = X + 9, X + W - 9, 22.0, 23.6
-ax.text(CX, 24.6, "Q/R library  ·  one entry per GPS condition", ha="center", va="center", fontsize=8.4,
+ax.text(CX, 24.6, "Q/R library  ·  one entry per noise level", ha="center", va="center", fontsize=8.4,
         color=TEXT, zorder=3)
 cmap = LinearSegmentedColormap.from_list("cond", ["#dbe7fb", "#4a7bd0"])
 ax.imshow(np.linspace(0, 1, 256)[None, :], extent=(bx0, bx1, by0, by1), aspect="auto", cmap=cmap, zorder=3)
@@ -75,10 +75,10 @@ for f in np.linspace(0, 1, 5)[1:-1]:
     x = bx0 + f * (bx1 - bx0)
     ax.plot([x, x], [by0, by1], color="white", lw=1.0, zorder=4)
 ax.text(bx0, by0 - 1.2, "nominal", ha="left", va="center", fontsize=7.6, color=SUB, zorder=3)
-ax.text(bx1, by0 - 1.2, "outage", ha="right", va="center", fontsize=7.6, color=SUB, zorder=3)
+ax.text(bx1, by0 - 1.2, "extreme", ha="right", va="center", fontsize=7.6, color=SUB, zorder=3)
 badge(bx0, by1, 1)
 wire([(CX, 20.4), (CX, 19.5)])
-box(X + 8, 16.3, W - 16, 3.2, "EKF update  ·  soft jump gate on each fix", size=8.4, r=0.6)
+box(X + 8, 16.3, W - 16, 3.2, "EKF update  ·  jump and drift checks on each fix", size=8.4, r=0.6)
 badge(X + 8, 19.5, 2)
 
 # online update: a new condition gets its own entry while driving
@@ -94,7 +94,7 @@ ax.text(90.8, 21.7, "new entry", ha="left", va="center", fontsize=7.6, color=LAB
 
 # --- the score and the feedback loop (no ground truth) ---
 wire([(CX, 14), (CX, 11.9)])
-box(X, 4, W, 7.6, "GPS-only score  J", "fast: innovation with simulated dropouts  ·  slow: 30 s coast", size=11.5)
+box(X, 4, W, 7.6, "GPS-only score  J", "innovation with simulated dropouts  ·  pick closest to THETA0", size=11.5)
 badge(X, 11.6, 2)
 wire([(X + W, 7.8), (118, 7.8), (118, 39.2), (X + W - 2.7, 39.2)], dotted=True, color=BLUE)
 ax.text(119.3, 23.5, "no ground truth", rotation=90, ha="left", va="center", fontsize=8.2, color=BLUE,
@@ -103,9 +103,9 @@ ax.text(119.3, 23.5, "no ground truth", rotation=90, ha="left", va="center", fon
 # --- contributions ---
 CXT = 128
 ax.text(CXT, 50, "Contributions", ha="left", va="center", fontsize=15, weight="bold", color=TEXT)
-items = [("Condition-aware Q/R library", "One setting per GPS condition, from\nnominal to outage, switched online."),
-         ("No ground truth needed", "A GPS-only score and a soft jump gate\nreplace the reference trajectory."),
-         ("Works with any tuner", "GWO, BO or an LLM: 13 of 15 cells won,\n~17 % below the default EKF.")]
+items = [("Condition-aware Q/R library", "One setting per GPS condition, switched\nand extended while driving."),
+         ("No ground truth needed", "A GPS-only score replaces the reference\ntrajectory. Each fix is checked too."),
+         ("Works with different tuners", "GWO, BO and an LLM, compared at\nthe same search budget.")]
 for k, (head, body) in enumerate(items):
     y = 42.5 - k * 11.5
     badge(CXT + 1.2, y, k + 1, r=1.35, size=9)
