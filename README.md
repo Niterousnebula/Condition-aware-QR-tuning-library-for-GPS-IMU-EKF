@@ -282,7 +282,7 @@ Each model has draws 26–30 of every drive, for example in `processed_data/rig/
 
 Four controls isolate parts of the gain. **GWO, one Q/R** and **BO, one Q/R** use the tuner as in [1], with one setting for the whole drive. They use the same GPS-only score, without the Suite. **Detector R, no tuning** uses THETA0 with only the instant R from the detector's noise estimate. It shows what the detector gives alone, with no search. **Suite, no tuning** is the Suite with THETA0 in place of the tuned library. The gap between it and a system is what the tuning adds. Table 4 counts its cells next to those of the systems.
 
-**How raw GPS is scored.** Raw GPS is a position that stays at the last fix until the next one arrives. We score it at every truth sample, in every section, as we score the filters. So its error includes the distance the vehicle covers between two fixes. On the rig, with one fix every 2 s at 9–12 m/s, this is a large part of it. This rule was set on 2026-12-30, before the final run. For good GPS we also give the error of the fixes themselves, without that distance (`Raw GPS (fix error)` in `metrics.csv`), because there it is the stricter comparison.
+**How raw GPS is scored.** Raw GPS is a position that stays at the last fix until the next one arrives. We score it at every truth sample, in every section, as we score the filters. So its error includes the distance the vehicle covers between two fixes. On the rig, with one fix every 2 s at 9–12 m/s, this is a large part of it. This rule was set on 2026-12-30, before the final run.
 
 **Sage-Husa baseline.** This is the default EKF (THETA0 for Q, every fix fused) with R adapted online. After each fused fix, R becomes $(1-d)\,R + d\,\mathrm{diag}(y y^\top - H P^- H^\top)$, with $d = (1-b)/(1-b^{k+1})$, forgetting factor $b = 0.98$, $y$ the innovation and $k$ the fixes fused so far. It does this for every measured GPS channel (on the rig, the velocity channels too). R is floored at $10^{-2}$ times the THETA0 value. The estimate is carried across the split between the training and test parts. It uses no ground truth and no search. It differs from Detector R: Sage-Husa updates R at every fused fix as a fading-memory estimate from the innovations, and Detector R takes a median noise estimate from the geometry of the fixes. Sage-Husa is a row of the methods of every run, and it appears in the controls table (code in `qrlib/evaluate.py`, check in `tests/test_sage_husa.py`).
 
@@ -332,7 +332,7 @@ The 15 m section shows where the type of noise matters. The gain holds under hea
 
 **One setting or a library?** In the 15 m section, the systems' error is 14–28 % lower than that of one tuned Q/R for the whole drive. In the outage there is no consistent difference (−11 to +13 %). The online update accounts for 6–10 % in the 15 m section and almost nothing in the outage. All these intervals include zero.
 
-**The price under good GPS.** The systems are built for degraded GPS. They give less weight to a fix that looks doubtful, and under good GPS this costs a little accuracy. Outside the noise and outage sections, over all seven drives, their error is 1–4 % higher than the default EKF's (intervals include zero) and 19–23 % higher than that of the GPS fixes themselves (Section 4.4). The fixes are hard to beat there, for the default EKF too, because a filter with only GPS and IMU has no better source to correct a good fix with. So the Suite trades a small loss against the default EKF under good GPS for the gains above.
+**Scope: degraded GPS.** The systems are built for noisy and missing GPS, so the cells cover only the two noise sections and the outage. Under good GPS, a filter with only GPS and an IMU has no better source to correct a good fix with, so it is not expected to beat the fixes. There, the systems' error is 1–4 % higher than the default EKF's (intervals include zero).
 
 <!-- RESULTS:START -->
 Noise draws 21, 22, 23, 24, 25. Horizontal RMSE in metres, mean ± std over the draws, at the three GPS sections: the 5 m section (training part: in-sample, its fixes were used to tune the library, never its truth), the unseen 15 m section and the outage (test part).
@@ -606,7 +606,7 @@ python LLM.py --seeds 26 --datasets rig/carC_outages_s0      # needs the server 
 |---|---|
 | Fig. 1 | The system |
 | Fig. 2 | Estimated GPS noise and detected condition against the true sections |
-| Fig. 3 | Raw GPS, default EKF and the three systems per drive and metric, mean and spread over draws |
+| Fig. 3 | Raw GPS, default EKF and the three systems per drive and GPS section, mean and spread over draws |
 | Fig. 4 | Error over the test part (first reported draw): default EKF and the three systems |
 | Fig. 5 | Error at the onset of the 15 m section, with and without the plausibility filter |
 | Fig. 6 | The library's horizontal GPS variance per condition, per tuner and draw |

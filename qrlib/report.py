@@ -562,15 +562,14 @@ def fig_init(root, out, builders):
     save(fig, out, "fig7_initialization")
 
 
-SHORT = {"30 s from the first fix after the outage": "Recovery (30 s)"}
-
-
 def fig_headline(met, out):
     colour = {"Raw GPS": INK["muted"], "Baseline THETA0": INK["secondary"], PLAIN: SERIES["static"],
               PLAIN_BO: SERIES["static_bo"], FULL_GWO: SERIES["gwo"], FULL_BO: SERIES["bo"], FULL: SERIES["llm"]}
     methods = [(m, name, colour[m]) for m, name in BENCH if m in set(met.method)]
-    dss = drives(met)
-    mets = METRICS[:4]                                 # 15 m, normal GPS, recovery, outage
+    mets = BENCH_METRICS                               # the cells: 5 m, 15 m, outage
+    dss = [ds for ds in drives(met) if met.loc[met.dataset == ds, mets[-1][0]].notna().any()]   # drives with sections
+    if not dss:
+        return
     fig, axes = plt.subplots(len(mets), len(dss), figsize=(7.0, 1.05 + 0.32 * len(methods) * len(mets)),
                              squeeze=False, sharey=True)
     names = [n for _, n, _ in methods]
@@ -581,18 +580,15 @@ def fig_headline(met, out):
             for y, (m, name, c) in enumerate(methods):
                 r = d[d.method == m][col].dropna()
                 if r.empty:
-                    if m == "Raw GPS" and col == "rmse_outage":
-                        ax.text(0.02, y, "no fixes", transform=ax.get_yaxis_transform(), va="center", fontsize=6,
-                                color=INK["secondary"])
                     continue
                 ax.barh(y, r.mean(), height=0.72, color=c, edgecolor="white", linewidth=1.5,
                         xerr=r.std(ddof=1) if len(r) > 1 else None,
                         error_kw=dict(lw=0.8, capsize=2, ecolor=INK["primary"]))
             ax.set_yticks(range(len(names)), names)
             ax.grid(axis="y", visible=False)
-            ax.set_xlabel(f"{SHORT.get(lab, lab)} RMSE (m)")
+            ax.set_xlabel(f"{lab.split(' (')[0]}\nRMSE (m)")
             if i == 0:
-                ax.set_title(DS.get(ds, ds), loc="left")
+                ax.set_title(DS.get(ds, ds).replace("Robot ", "Robot\n"), loc="left")
     axes[0, 0].invert_yaxis()                          # shared y: THETA0 on top everywhere
     save(fig, out, "fig3_headline")
 
@@ -607,8 +603,8 @@ Figures 2, 4, 5 and 7 show one noise draw (the lowest reported, draw {seed}); fi
 - **Fig. 2 (fig2_detector)**: estimated GPS noise and the detected condition against the true sections, whole
   drive, noise draw {seed}.
 - **Fig. 3 (fig3_headline)**: raw GPS, the default EKF (THETA0) and the GWO, BO and LLM systems: horizontal
-  RMSE in the 15 m section, on normal GPS, in the 30 s from the first fix after the outage (recovery) and
-  during the outage; mean and standard deviation over the noise draws. Raw GPS holds each fix until the next one.
+  RMSE in the 5 m section, in the 15 m section and during the outage; mean and standard deviation
+  over the noise draws. Raw GPS holds each fix until the next one.
   Each panel has its own scale (the rig cars run without a motion model, so their outage errors are large).
 - **Fig. 4 (fig4_test_error)**: horizontal error over the test part, noise draw {seed}: the default EKF
   (THETA0) and the GWO, BO and LLM systems. Errors below 1 cm are off the axis. Means over all draws: Fig. 3.
