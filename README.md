@@ -1,6 +1,6 @@
 # Library-Based, Condition-Aware Q/R Tuning for GPS-IMU Kalman Filters
 
-> **Status.** The method described here was frozen on 2026-12-21. Its final run, on noise draws 26–30, is still to be done. Until then, every result in the abstract, Section 5, Section 7 and the conclusion comes from the version before it (draws 21–25), which had no GPS momentum check, picked settings differently, and used rig GPS speeds that were 2 s old. So the results below do not judge the present version. The only signs so far come from development draws. With the saved searches of older runs (draws 101–103), it won 47 of 60 cells. In full runs on the rig cars only (draws 104–105), it won 19 of 27. These are a guide, not a result. Section 7 lists what to try if the final run falls short. The final run rewrites the tables and figures of Section 5. The numbers in the text have to be updated by hand.
+> **Status.** The method described here was frozen on 2026-12-21. Its final run, on noise draws 26–30, is still to be done. Until then, every result in the abstract, Section 5, Section 7 and the conclusion comes from the version before it (draws 21–25), which had no GPS momentum check, picked settings differently, and used rig GPS speeds that were 2 s old. So the results below do not judge the present version. The only signs so far come from development draws. With the saved searches of older runs (draws 101–103), it won 47 of 60 cells. In full runs on the rig cars only (draws 104–105), it won 19 of 27. These are a guide, not a result. All these counts, and the tables of Section 5, use the earlier scoring of raw GPS. The final run holds raw GPS at its last fix until the next one (Section 4.4). With that rule, the previous version wins 44 of 60 cells instead of 39, and the rig runs 22 of 27 instead of 19. Section 7 lists two hotfixes to try if the final run falls short. The final run rewrites the tables and figures of Section 5. The numbers in the text have to be updated by hand.
 
 ## Abstract
 
@@ -273,7 +273,7 @@ Each model has draws 26–30 of every drive, for example in `processed_data/rig/
 
 | Method | What it is |
 |---|---|
-| Raw GPS | The fixes themselves. In the test part they are scored over time like a filter: each truth sample takes the latest fix's error, and through a gap (the outage, or a real gap over 3 fix intervals) the last fix is held in place. In the 5 m section they are scored at the fixes only, while the filters are scored at every truth sample |
+| Raw GPS | The fixes themselves, scored at every truth sample like a filter. Each fix is held in place until the next one arrives, as a receiver would show it. The earlier scoring is kept as a second row, `Raw GPS (fix error)` (see below) |
 | Default EKF (THETA0) | The filter with THETA0 throughout, every fix fused |
 | GWO system | The full Suite (library, detector, plausibility filter, guarded pick, online update), GWO as the tuner |
 | BO system | The full Suite, BO as the tuner |
@@ -281,6 +281,8 @@ Each model has draws 26–30 of every drive, for example in `processed_data/rig/
 | Sage-Husa (adaptive R) | The classical adaptive-R baseline [3] (below) |
 
 Four controls isolate parts of the gain. **GWO, one Q/R** and **BO, one Q/R** use the tuner as in [1], with one setting for the whole drive. They use the same GPS-only score, without the Suite. **Detector R, no tuning** uses THETA0 with only the instant R from the detector's noise estimate. It shows what the detector gives alone, with no search. **Suite, no tuning** is the Suite with THETA0 in place of the tuned library. The gap between it and a system is what the tuning adds. Table 4 counts its cells next to those of the systems.
+
+**How raw GPS is scored.** Until 2026-12-30, raw GPS got its latest fix's own error between two fixes, and the last fix was held only through a gap. In the 5 m section it was scored at the fixes only. So it was never charged for the distance the vehicle covers until the next fix, while the filters were. On the rig, with one fix every 2 s at 9–12 m/s, that distance is large. The present rule charges it. We changed the rule before the final run, but after seeing its effect on the development draws, and **it favors the filters**: on draws 21–25 the best system wins 44 of 60 cells instead of 39, and the mean reduction against raw GPS under white noise is 62–63 % instead of 53–54 %. The whole gain in cells is in the 5 m section. Comparisons with the default EKF do not change. So every run saves both scorings, Table 4 gives both counts, and both should be reported. Under good GPS, the comparison with `Raw GPS (fix error)` is the stricter one.
 
 **Sage-Husa baseline.** This is the default EKF (THETA0 for Q, every fix fused) with R adapted online. After each fused fix, R becomes $(1-d)\,R + d\,\mathrm{diag}(y y^\top - H P^- H^\top)$, with $d = (1-b)/(1-b^{k+1})$, forgetting factor $b = 0.98$, $y$ the innovation and $k$ the fixes fused so far. It does this for every measured GPS channel (on the rig, the velocity channels too). R is floored at $10^{-2}$ times the THETA0 value. The estimate is carried across the split between the training and test parts. It uses no ground truth and no search. It differs from Detector R: Sage-Husa updates R at every fused fix as a fading-memory estimate from the innovations, and Detector R takes a median noise estimate from the geometry of the fixes. Sage-Husa is a row of the methods of every run, and it appears in the controls table (code in `qrlib/evaluate.py`, check in `tests/test_sage_husa.py`).
 
@@ -292,7 +294,7 @@ We measure horizontal root-mean-square error (RMSE) against the ground truth on 
 
 The five noise draws add new noise to the same trajectory. So they are not independent tests of the method. For each drive and comparison, we report the RMSE reduction as the geometric mean of the RMSE ratio over the draws. The 95 % t-interval over the draws is in `tables/effects.md`. For inference, the drive is the unit. Each drive's mean log ratio over its draws enters a one-sample t-test across the five drives. The primary family was named at the freeze (Section 4.2). It has fifteen tests: each of the three systems against the default EKF, and the LLM system against the GWO and BO systems, at the three GPS sections (5 m, 15 m and outage). The tests are Holm-adjusted, which means the p-values are corrected for the number of tests (`tables/tests.md`). The 5 m section lies in the training part, so its numbers are in-sample. Each system runs over the training part from the drive start, switching its library by the detected condition. The library was tuned on those fixes, never on their truth. The 15 m section and the outage are out-of-sample. With five drives, these tests have little power. We report them with the per-drive effects, split by data set (i2Nav-Robot, rig), and not in place of them.
 
-Table 2 answers the headline question for each drive and section. It is descriptive, with no test: does each system beat both raw GPS and the default EKF? It gives the mean RMSE over the draws, the reduction against each reference, and the number of draws on which the system beats both. During the outage, raw GPS holds its last fix, so its error grows as the vehicle moves away from it.
+Table 2 answers the headline question for each drive and section. It is descriptive, with no test: does each system beat both raw GPS and the default EKF? It gives the mean RMSE over the draws, the reduction against each reference, and the number of draws on which the system beats both. Raw GPS holds its last fix, so during the outage its error grows as the vehicle moves away from it.
 
 ### 4.6 Hardware and cost
 
@@ -322,7 +324,7 @@ The three tuners perform alike. The tests find no difference between the LLM sys
 
 **Sage-Husa.** Across the five drives, the systems' error is 74–75 % lower than the Sage-Husa baseline's in the 15 m section, and 77–78 % lower in the outage. All five drives improve in both. These comparisons are not in the primary family, so they carry no corrected p-value.
 
-**All four noise types.** To see whether the gain depends on the type of noise, the benchmark runs every drive, draw and tuner under white, Student-t, Gauss-Markov and ramp errors (Table 4). Over the 60 cells (5 drives, 3 sections, 4 noise types), the best system's mean beats both raw GPS and the default EKF in 39. Averaged over the four types, the error is 13–15 % lower than the default EKF's in the 15 m section and 15–25 % lower in the outage. All these intervals include zero.
+**All four noise types.** To see whether the gain depends on the type of noise, the benchmark runs every drive, draw and tuner under white, Student-t, Gauss-Markov and ramp errors (Table 4). Over the 60 cells (5 drives, 3 sections, 4 noise types), the best system's mean beats both raw GPS and the default EKF in 39 (44 with raw GPS held at its last fix, Section 4.4). Averaged over the four types, the error is 13–15 % lower than the default EKF's in the 15 m section and 15–25 % lower in the outage. All these intervals include zero.
 
 The 15 m section shows where the type of noise matters. The gain holds under heavy-tailed noise (25–30 %). It vanishes when the error drifts slowly, under Gauss-Markov and ramp errors (−3 to +2 %), because the detector reads jitter between fixes and a slow drift has almost none. The present version adds the GPS momentum check (Section 3.4) for this case. In the outage, the best system still beats both references in 5 of 5 drives under Gauss-Markov errors and in 3 of 5 under ramp errors. The primary tests (Table 3) were named for the white-noise run; the average over the four types was added after the results were known, so Table 4 is descriptive.
 
@@ -330,7 +332,7 @@ The 15 m section shows where the type of noise matters. The gain holds under hea
 
 **One setting or a library?** In the 15 m section, the systems' error is 14–28 % lower than that of one tuned Q/R for the whole drive. In the outage there is no consistent difference (−11 to +13 %). The online update accounts for 6–10 % in the 15 m section and almost nothing in the outage. All these intervals include zero.
 
-**The price under good GPS.** The systems are built for degraded GPS. They give less weight to a fix that looks doubtful, and under good GPS this costs a little accuracy. Outside the noise and outage sections, over all seven drives, their error is 1–4 % higher than the default EKF's (intervals include zero) and 19–23 % higher than that of raw GPS. Raw GPS is hard to beat there, for the default EKF too, because a filter with only GPS and IMU has no better source to correct a good fix with. So the Suite trades a small loss against the default EKF under good GPS for the gains above.
+**The price under good GPS.** The systems are built for degraded GPS. They give less weight to a fix that looks doubtful, and under good GPS this costs a little accuracy. Outside the noise and outage sections, over all seven drives, their error is 1–4 % higher than the default EKF's (intervals include zero) and 19–23 % higher than that of raw GPS, charged only the error of its latest fix (`Raw GPS (fix error)`, Section 4.4). Raw GPS is hard to beat there, for the default EKF too, because a filter with only GPS and IMU has no better source to correct a good fix with. So the Suite trades a small loss against the default EKF under good GPS for the gains above.
 
 <!-- RESULTS:START -->
 Noise draws 21, 22, 23, 24, 25. Horizontal RMSE in metres, mean ± std over the draws, at the three GPS sections: the 5 m section (training part: in-sample, its fixes were used to tune the library, never its truth), the unseen 15 m section and the outage (test part).
@@ -484,25 +486,20 @@ The results support the design on the drives and sections tested. The points bel
 - **Hyperparameters.** The detector bins, window lengths, budgets and tolerances were set on the development draws, using their ground truth (Section 4.2). New drives are needed to show that these values carry over to other vehicles.
 - **Compute.** The LLM's online update takes about 30 s on a laptop GPU. The evaluation charges that time. Real-time use on a vehicle would need a smaller model.
 
-**Fallback fixes, if the final run falls short.** These three were written down on 2026-12-30, before the final run. The evidence comes from development draws only.
+**Hotfixes, if the final run wins fewer than 55 of 60 cells.** These two were written down on 2026-12-30, before the final run. The evidence comes from development draws only.
 
-| Fix | Use it if | What changes | Evidence so far |
+| Hotfix | Use it if | What changes | Evidence so far |
 |---|---|---|---|
-| 1. Score raw GPS the same way in all sections | 5 m cells are lost on the rig | In the 5 m section, raw GPS is now scored only at its fixes, while the filters are scored all the time, also between fixes. Holding the last fix between fixes, as in the test part, makes the comparison equal. Only the scoring changes (`raw_5m` in `qrlib/evaluate.py`), so no tuning is run again | Rig, draws 104–105, replay of the saved libraries: 22 of 27 cells won instead of 19. All three extra cells are car C's 5 m section |
-| 2. Keep Q closer to the default on the robot drives | Outage cells are lost on i2Nav-Robot | Q is searched within 1 decade of THETA0 instead of 3, and R stays as it is. The switch exists: `--narrow-q` | i2Nav-Robot, draws 101–102, replay of saved searches with their Q cut to that range (settings picked by the older rule): 21 of 24 cells instead of 20, and an outage error 42 % below the better of raw GPS and the default EKF instead of 33 % |
-| 3. Motion model on the rig during GPS gaps | Outage cells are lost on the rig | While GPS is missing, the filter assumes that the car does not slide sideways. This needs the IMU's mounting angle and a small code change | Weakest: an early trial cut the default filter's outage error by 37–63 % on two of three cars, and helped the tuned systems less. It used the old rig GPS speed, so it has to be repeated |
+| 1. Keep Q closer to the default on the robot drives | Outage cells are lost on i2Nav-Robot | Q is searched within 1 decade of THETA0 instead of 3, and R stays as it is. The switch exists: `--narrow-q` | i2Nav-Robot, draws 101–102, replay of saved searches with their Q cut to that range (settings picked by the older rule): 21 of 24 cells instead of 20, and an outage error 42 % below the better of raw GPS and the default EKF instead of 33 % |
+| 2. Motion model on the rig during GPS gaps | Outage cells are lost on the rig | While GPS is missing, the filter assumes that the car does not slide sideways. This needs the IMU's mounting angle and a small code change. It is not coded yet | Weakest: an early trial cut the default filter's outage error by 37–63 % on two of three cars, and helped the tuned systems less. It used the old rig GPS speed, so it has to be repeated |
 
-Keeping THETA0's Q on the rig was also tried and is not worth using: in the same replay as fix 1, it won 18 of 27 cells instead of 19.
+Keeping THETA0's Q on the rig was also tried and is not worth using: in a replay on draws 104–105, it won 18 of 27 cells instead of 19 (earlier scoring of raw GPS).
 
-How to use them without spoiling the test:
-
-- **Report draws 26–30 as they come out**, whatever they show.
-- **Fix 1** can be applied to draws 26–30, because it changes no filter. Report both ways of scoring, and say that the change favors the filters.
-- **Fixes 2 and 3** change the method. Choose them on the development draws, freeze the new version, and test it on new draws 31–35. Draws 26–30 cannot test a fix that was chosen after seeing them.
+Both hotfixes change the method. Draws 26–30 cannot test a fix that was chosen after seeing them. So report draws 26–30 as they come out, choose the fix on the development draws, freeze the new version, and test it on new draws 31–35. The last part of `hpc_run.ipynb` counts the cells and runs hotfix 1 this way.
 
 ```powershell
 python make_noisy_gps.py --seeds 31 32 33 34 35        # new test draws; repeat with --noise gm, ramp and t3
-python -m qrlib --narrow-q --seeds 31 32 33 34 35 --builders gwo bo --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0   # fix 2 -> results/narrowq/
+python -m qrlib --narrow-q --seeds 31 32 33 34 35 --builders gwo bo --datasets inavwhu/playground00_outages_s0 inavwhu/street00_outages_s0   # hotfix 1 -> results/narrowq/
 ```
 
 **Future scope.** These are the directions for future work:
@@ -635,7 +632,7 @@ Shaded bands mark the GPS sections at their exact start and end.
 | `qrlib/runner.py` | Checkpoints, the scores, the GPS momentum reference, the switching policy, library lookup |
 | `qrlib/build.py` | Offline build with the guarded pick, initialization mode (ablation), the one-Q/R entry, the search loop |
 | `qrlib/evaluate.py` | One drive end to end: every method, the online update, metrics, traces |
-| `qrlib/add_baselines.py` | Brings finished runs' baselines up to date without running the tuners again: adds Sage-Husa, rescores raw GPS with its last fix held in gaps |
+| `qrlib/add_baselines.py` | Brings finished runs' baselines up to date without running the tuners again: adds Sage-Husa, rescores raw GPS with each fix held until the next one |
 | `qrlib/report.py` | Tables, tests and figures |
 | `qrlib/score_check.py` | A standalone design check, outside `main.py`: does the GPS-only score rank settings as the ground truth does? |
 | `ekf/` | Data loading (`data.py`), the initial state and quaternion helpers (`filter.py`, `gpu.py`). The filter itself is `qrlib/aekf.py` |

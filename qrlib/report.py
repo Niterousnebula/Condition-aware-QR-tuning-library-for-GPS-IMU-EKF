@@ -160,6 +160,7 @@ THETA0 = "Baseline THETA0"
 DETECTOR_R = "Detector R (no tuning)"            # evaluate.DETECTOR_R
 UNTUNED = "Suite (no tuning)"                      # evaluate.UNTUNED
 SAGE_HUSA = "Sage-Husa (adaptive R)"             # evaluate.SAGE_HUSA
+RAW_FIX_ERROR = "Raw GPS (fix error)"            # evaluate.RAW_FIX_ERROR
 # the five methods of the main comparison, in table order
 BENCH = [("Raw GPS", "Raw GPS"), (THETA0, "Default EKF (THETA0)"), (FULL_GWO, "GWO system"),
          (FULL_BO, "BO system"), (FULL, "LLM system")]
@@ -608,7 +609,7 @@ Figures 2, 4, 5 and 7 show one noise draw (the lowest reported, draw {seed}); fi
   drive, noise draw {seed}.
 - **Fig. 3 (fig3_headline)**: raw GPS, the default EKF (THETA0) and the GWO, BO and LLM systems: horizontal
   RMSE in the 15 m section, on normal GPS, in the 30 s from the first fix after the outage (recovery) and
-  during the outage; mean and standard deviation over the noise draws. Raw GPS holds its last fix through the outage.
+  during the outage; mean and standard deviation over the noise draws. Raw GPS holds each fix until the next one.
   Each panel has its own scale (the rig cars run without a motion model, so their outage errors are large).
 - **Fig. 4 (fig4_test_error)**: horizontal error over the test part, noise draw {seed}: the default EKF
   (THETA0) and the GWO, BO and LLM systems. Errors below 1 cm are off the axis. Means over all draws: Fig. 3.
@@ -626,8 +627,8 @@ Figures 2, 4, 5 and 7 show one noise draw (the lowest reported, draw {seed}); fi
 def table_wins(met, builders):
     """The headline question per drive and GPS section (descriptive, no test): does each full system beat both
     raw GPS and the default EKF (THETA0)? Mean RMSE over the draws, its reduction against each (positive = lower
-    error) and the number of draws on which it beats both. Raw GPS is scored at every truth sample, holding its last
-    fix through gaps and the outage."""
+    error) and the number of draws on which it beats both. Raw GPS is scored at every truth sample, holding each
+    fix until the next one."""
     out = []
     for ds in drives(met):
         d = met[met.dataset == ds]
@@ -687,7 +688,8 @@ def table_noise(root, builders):
     """The benchmark over all four GPS error models (descriptive, no test): each full system's RMSE reduction against
     the default EKF across the drives, per error model and pooled (a drive's mean log ratio over the models is one
     unit), and the cells (drive x model) where the best system's mean beats raw GPS and the default EKF, next to the
-    same count for the suite on THETA0 with no tuning: the difference is what the tuned library adds."""
+    same count for the suite on THETA0 with no tuning: the difference is what the tuned library adds. The last column
+    counts the best system's cells again with raw GPS charged only its latest fix's own error (RAW_FIX_ERROR)."""
     mets = {n: load(root.parent / r)[0] for n, r in NOISE_ROOTS if (root.parent / r).exists()}
     mets = {n: m for n, m in mets.items() if not m.empty}
     if len(mets) < 2:
@@ -696,7 +698,7 @@ def table_noise(root, builders):
     out = []
     for name, ms in [*((n, [m]) for n, m in mets.items()), ("All four" if len(mets) == 4 else "All", list(mets.values()))]:
         for col, lab in BENCH_METRICS:
-            row, won, untuned, cells = {"Noise": name, "Section": lab}, 0, 0, 0
+            row, won, untuned, by_fix, cells = {"Noise": name, "Section": lab}, 0, 0, 0, 0
             for b, s in zip(builders, systems):
                 per = [[v.mean() for m in ms if len(v := log_ratio(m, ds, s, THETA0, col))] for ds in drives(ms[0])]
                 row[f"{BUILDER[b]} system vs default EKF"] = reduction(np.array([np.mean(p) for p in per if p]))
@@ -706,9 +708,11 @@ def table_noise(root, builders):
                 ref = w[["Raw GPS", THETA0]].min(axis=1)
                 won += int((w[systems].min(axis=1) < ref).sum())
                 untuned += int((w[UNTUNED] < ref).sum()) if UNTUNED in w else 0
+                by_fix += int((w[systems].min(axis=1) < w[[RAW_FIX_ERROR, THETA0]].min(axis=1)).sum()) if RAW_FIX_ERROR in w else 0
                 cells += len(w)
             out.append({**row, "Best system beats both": f"{won}/{cells}",
-                        "Suite, no tuning, beats both": f"{untuned}/{cells}"})
+                        "Suite, no tuning, beats both": f"{untuned}/{cells}",
+                        "Best system beats both, raw GPS by fix error": f"{by_fix}/{cells}"})
     return pd.DataFrame(out)
 
 
@@ -761,7 +765,7 @@ def main():
     noise = table_noise(root, builders) if root.name == "main" else pd.DataFrame()
     for name, title, df in (("wins", "Does each full system beat raw GPS and the default EKF (THETA0)? Mean RMSE (m) over the "
                                      "noise draws, reduction against each (+ = lower error), draws on which it beats "
-                                     "both (raw GPS holds its last fix through gaps and the outage)", wins),
+                                     "both (raw GPS holds each fix until the next one)", wins),
                             ("main", "Benchmark: the GWO, BO and LLM systems at the three GPS sections, horizontal RMSE (m), mean ± "
                                      "std over noise draws (the 5 m section is in the training part: in-sample)",
                              main_t),
@@ -804,16 +808,17 @@ def main():
                   "never its truth), the unseen 15 m section and the outage (test part).", "",
                   "**Table 1. Benchmark: GWO, BO and LLM systems at 5 m, 15 m and the outage.**", "", main_t.to_markdown(index=False), "",
                   "**Table 2. Does each system beat raw GPS and the default EKF (THETA0)?** Descriptive, no test. Mean RMSE over the draws, "
-                  "reduction against each (+ = lower error), draws on which it beats both (raw GPS holds its last fix "
-                  "through gaps and the outage).", "", wins.to_markdown(index=False), "",
+                  "reduction against each (+ = lower error), draws on which it beats both (raw GPS holds each fix "
+                  "until the next one).", "", wins.to_markdown(index=False), "",
                   "**Table 3. Primary tests** (named before the run): RMSE reduction across the drives (each "
                   "drive's geometric mean over its draws; positive = lower error), 95 % t-interval, one-sample "
                   "t-test across drives, Holm-adjusted over the family.", "",
                   tests.to_markdown(index=False) if not tests.empty else "(fewer than two drives)", "",
                   *(["**Table 4. All four GPS error models** (Section 4.3). Descriptive, no test. RMSE reduction against "
                      "the default EKF across the drives (positive = lower error), 95 % t-interval; pooled rows average "
-                     "each drive over the models first. Last column: drive x model cells where the best system's mean "
-                     "beats both raw GPS and the default EKF.", "", noise.to_markdown(index=False), ""]
+                     "each drive over the models first. Last columns: drive x model cells where the best system's mean "
+                     "beats both raw GPS and the default EKF; the same for the suite with no tuning; and the first count "
+                     "again with raw GPS charged only its latest fix's own error between fixes (Section 4.4).", "", noise.to_markdown(index=False), ""]
                     if not noise.empty else []),
                   "Per-drive effects, controls, ablations, tuner and LLM cost, detector: "
                   "`results/main/paper/tables/all.md`.", ""]

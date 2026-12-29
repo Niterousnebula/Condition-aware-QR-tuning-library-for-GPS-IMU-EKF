@@ -25,10 +25,10 @@ tuners' randomness.
 
 Steps, each in its own process (so an ablation's settings cannot leak into the next step):
     1. main run        5 seeds x 7 drives (python -m qrlib) -> results/main/seed_<s>/; every run also has raw
-                       GPS (scored at every truth sample, its last fix held through gaps and the outage), THETA0,
+                       GPS (scored at every truth sample, each fix held until the next one), THETA0,
                        Sage-Husa and the controls
-    2. baselines       (main.py) finished runs (main and ablations) brought up to date: the Sage-Husa row added,
-                       Raw GPS rescored with its last fix held (python -m qrlib.add_baselines)
+    2. baselines       (main.py) finished runs (main, noise models, ablations) brought up to date: the Sage-Husa row added,
+                       raw GPS rescored with each fix held until the next (python -m qrlib.add_baselines)
     3. truth suite     the same seeds and drives scored against the ground truth (--truth) -> results/main_truth/
     4. noise models    the five sectioned drives on the gm, ramp and t3 draws (--noise) -> results/main_<model>/
     5. ablations       (llm_main.py) LLM only, the first AB_DRAWS reported draws: initialization mode,
@@ -140,14 +140,16 @@ def steps(smoke, llm=False):
     root = results_root(smoke=smoke)
     suite("main run", root, [], drives)
     if not llm:
-        # finished runs' baselines brought up to date: Sage-Husa added, Raw GPS rescored with its last fix held
-        # (no tuner runs again; new runs have both), in the main run and the ablations
+        # finished runs' baselines brought up to date: Sage-Husa added, raw GPS rescored (evaluate.RAW_GPS)
+        # (no tuner runs again; new runs have both), in the main run, the noise models and the ablations
         from qrlib.add_baselines import missing
-        for label, r, ss in [("main run", root, seeds),
-                             *[(f"ablation {base}", results_root(base, smoke), ab_seeds) for _, _, base in ABLATIONS]]:
+        for label, r, ss, flags in [
+                ("main run", root, seeds, []),
+                *[(f"noise {m}", results_root(f"main_{m}"), seeds, ["--noise", m]) for m in ([] if smoke else NOISE_MODELS)],
+                *[(f"ablation {base}", results_root(base, smoke), ab_seeds, []) for _, _, base in ABLATIONS]]:
             left = missing(r, ss, drives)
             py.append((f"baselines updated in finished runs: {label}",
-                       ["-m", "qrlib.add_baselines", "--root", str(r), "--seeds", *map(str, ss), "--datasets", *drives],
+                       ["-m", "qrlib.add_baselines", "--root", str(r), "--seeds", *map(str, ss), "--datasets", *drives, *flags],
                        not left, round(0.5 * len(left))))
     # the truth variant: the same seeds and drives with the ground-truth score, no ablations
     suite("truth suite", results_root("main_truth", smoke), ["--truth"], drives)

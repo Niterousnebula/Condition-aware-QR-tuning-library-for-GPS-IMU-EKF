@@ -134,7 +134,7 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=list(C.SEEDS))
     ap.add_argument("--noise", choices=C.NOISE_MODELS, default="white", help="GPS error model of the noise sections; "
                     "non-white draws go to <base>_<model>_s<seed>")
-    ap.add_argument("--drives", nargs="+", default=list(C.DATASETS))
+    ap.add_argument("--drives", nargs="+", default=[d for d in C.DATASETS if d.endswith("_outages_s0")])
     a = ap.parse_args()
     for drive in a.drives:
         base = base_of(drive)

@@ -1,5 +1,5 @@
 """Bring finished runs' baselines up to date without running the tuners again: add the Sage-Husa row to runs
-that predate it, and rescore Raw GPS with its last fix held through gaps and the outage (evaluate.RAW_GPS).
+that predate it, and rescore raw GPS with each fix held until the next one (evaluate.RAW_GPS).
 
     python -m qrlib.add_baselines --root results/main --seeds 26 27 28 29 30 --datasets rig/carC_outages_s0 ...
 """

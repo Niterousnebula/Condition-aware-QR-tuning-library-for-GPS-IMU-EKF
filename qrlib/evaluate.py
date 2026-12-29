@@ -13,7 +13,8 @@ from . import build, config as C, data as D, runner, runs
 DETECTOR_R = "Detector R (no tuning)"
 UNTUNED = "Suite (no tuning)"
 SAGE_HUSA = "Sage-Husa (adaptive R)"
-RAW_GPS = "last fix held in gaps"                  # how the Raw GPS row is scored (metrics), stamped in run.json
+RAW_GPS = "last fix held until the next"           # how the Raw GPS row is scored (metrics), stamped in run.json
+RAW_FIX_ERROR = "Raw GPS (fix error)"              # the scoring before 2026-12-30, kept as its own row (metrics)
 RAW_GAP_FIXES = 3                                  # a gap: more than this many nominal fix intervals without a fix
 SAGE_HUSA_B = 0.98                                 # forgetting factor of the classical adaptive-R filter [3]
 
@@ -149,8 +150,8 @@ def sage_husa(drive, sections):
 
 def refresh_baselines(out_dir, dataset, seed, device="cpu", log=print):
     """Bring a finished run's baselines up to date without running the tuners again: add the Sage-Husa row and
-    trace if the run predates it, and rescore Raw GPS with its last fix held in gaps (RAW_GPS) if run.json is not
-    stamped with it. Returns False if nothing changed."""
+    trace if the run predates it, and rescore the two raw GPS rows (RAW_GPS, RAW_FIX_ERROR) if run.json is not
+    stamped with RAW_GPS. Returns False if nothing changed."""
     met = pd.read_csv(out_dir / "metrics.csv")
     rj = json.loads((out_dir / "run.json").read_text())
     need_sh, need_raw = not (met.method == SAGE_HUSA).any(), rj.get("raw_gps") != RAW_GPS
@@ -160,10 +161,10 @@ def refresh_baselines(out_dir, dataset, seed, device="cpu", log=print):
     data, sections = D.load(D.draw_of(dataset, seed))
     drive = runner.Drive(data, D.t_split(sections, data), device=device)
     if need_raw:
-        m, _, _ = metrics(drive, sections, None, raw=True)
-        for k, v in m.items():
-            met.loc[met.method == "Raw GPS", k] = v
-        log(f"  {dataset} draw {seed}: Raw GPS rescored, last fix held in gaps (all {m['rmse_all']:.3g} m)")
+        rows = pd.DataFrame([{"dataset": dataset, **r, "rmse_moderate_5m": raw_5m(drive, sections, r["method"])}
+                             for r in raw_rows(drive, sections)])
+        met = pd.concat([rows, met[~met.method.isin(rows.method)]], ignore_index=True)[met.columns]
+        log(f"  {dataset} draw {seed}: raw GPS rescored, {RAW_GPS} (all {rows.rmse_all[0]:.3g} m)")
     if need_sh:
         row, pos = sage_husa(drive, sections)
         i = int(np.flatnonzero(met.method == "Baseline THETA0")[0]) + 1 if (met.method == "Baseline THETA0").any() else len(met)
@@ -192,18 +193,23 @@ def _rmse(e):
     return np.nan if not len(e) else np.inf if not np.isfinite(e).all() else float(np.sqrt(np.mean(e ** 2)))
 
 
-def metrics(drive, sections, pos, nis=None, raw=False):
-    """Horizontal RMSE on the test part, overall and per part, against the ground truth."""
+def metrics(drive, sections, pos, nis=None, raw=None):
+    """Horizontal RMSE on the test part, overall and per part, against the ground truth. raw: score the fixes
+    instead of pos, as "Raw GPS" (each fix held in place until the next one, as a receiver shows it) or as
+    RAW_FIX_ERROR (the latest fix's own error between fixes, so the way travelled since it is not charged;
+    held only through a gap)."""
     d = drive.data
     t_split = drive.t[drive.i_split]
     tt, pt = d["t_true"], d["p_true"]
-    if raw:                                            # at every truth sample of the test part, as the filters:
-        tg, pg = d["t_gps"], d["p_gps"]                # the latest fix's own error while fixes arrive, and that
-        m = (tt >= t_split) & (tt <= drive.t[-1]) & (tt >= tg[0])   # fix held in place through a gap (the
-        terr = tt[m]                                   # outage, a real receiver gap): RAW_GAP_FIXES intervals
+    if raw:                                            # at every truth sample of the test part, as the filters
+        tg, pg = d["t_gps"], d["p_gps"]
+        m = (tt >= t_split) & (tt <= drive.t[-1]) & (tt >= tg[0])
+        terr = tt[m]
         i = np.searchsorted(tg, terr, side="right") - 1
         nxt = np.r_[tg[1:], np.inf][i]
         in_gap = (nxt - tg[i] > RAW_GAP_FIXES * D.nominal_dt(d)) & (terr - tg[i] > RAW_GAP_FIXES * D.nominal_dt(d))
+        if raw != RAW_FIX_ERROR:
+            in_gap[:] = True
         fix_err = pg - np.column_stack([np.interp(tg, tt, pt[:, k]) for k in range(3)])
         err = np.where(in_gap[:, None], pg[i] - pt[m], fix_err[i])
     else:
@@ -236,12 +242,22 @@ def metrics(drive, sections, pos, nis=None, raw=False):
     return out, terr, eh
 
 
-def raw_5m(drive, sections):
-    """Horizontal RMSE of the raw fixes in the 5 m section (training part)."""
+def raw_rows(drive, sections):
+    """The two raw GPS rows of metrics.csv, without their 5 m section (raw_5m)."""
+    return [{"method": k, **metrics(drive, sections, None, raw=k)[0]} for k in ("Raw GPS", RAW_FIX_ERROR)]
+
+
+def raw_5m(drive, sections, raw):
+    """Horizontal RMSE of raw GPS in the 5 m section (training part): at every truth sample with the last fix held
+    ("Raw GPS"), or at the fixes only (RAW_FIX_ERROR)."""
     if not sections:
         return np.nan
     d, s5 = drive.data, sections[C.SPLIT_AFTER_SECTION]
     tt, pt, tg = d["t_true"], d["p_true"], d["t_gps"]
+    if raw != RAW_FIX_ERROR:
+        m = (tt >= s5["t_start_s"]) & (tt < s5["t_end_s"]) & (tt >= tg[0])
+        err = (d["p_gps"][np.searchsorted(tg, tt[m], side="right") - 1] - pt[m])[:, :2]
+        return _rmse(np.hypot(err[:, 0], err[:, 1]))
     m = (tg >= s5["t_start_s"]) & (tg < s5["t_end_s"]) & (tg >= tt[0]) & (tg <= tt[-1])
     err = d["p_gps"][m][:, :2] - np.column_stack([np.interp(tg[m], tt, pt[:, i]) for i in range(2)])
     return float(np.sqrt(np.mean(np.sum(err ** 2, axis=1)))) if m.any() else np.nan
@@ -497,9 +513,7 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     out = runner.run_test(drive, runner.cat_states(sts), np.stack(tabs), jumps=np.stack(jmps))
     log(f"  test part, {len(names)} fixed methods: {time.time() - r0:.0f} s")
     pos_all = out["pos"].cpu().numpy()
-    rows, traces = [], {}
-    m, _, _ = metrics(drive, sections, None, raw=True)
-    rows.append({"method": "Raw GPS", **m})
+    rows, traces = raw_rows(drive, sections), {}
     if ref is None:
         nis = nis_over_dof(drive, out0["nis_log"])
         m, _, _ = metrics(drive, sections, out0["pos"].cpu().numpy()[:, 0], None if nis is None else nis[0])
@@ -522,7 +536,7 @@ def run(dataset, builders=("llm", "gwo", "bo"), smoke=False, device="cuda", log=
     # The 5 m section lies in the training part: each system also runs over it from the drive start, switching
     # its library by the detected condition (the online update has nothing to add there: both conditions have
     # entries). In-sample: the library was tuned on these fixes (never on their truth).
-    m5 = {"Raw GPS": raw_5m(drive, sections),
+    m5 = {**{k: raw_5m(drive, sections, k) for k in ("Raw GPS", RAW_FIX_ERROR)},
           "Baseline THETA0": ref["m5"] if ref else train_metrics(drive, sections, pos0_tr)["train_rmse_moderate_5m"]}
     if C.INIT_MODE:
         pos_tr = {b: libs[b]["pos_init"] for b in builders}
