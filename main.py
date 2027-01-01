@@ -41,6 +41,7 @@ draws search in lockstep (qrlib.config.BATCH_BUILD): GWO and BO share GPU passes
 LLM's requests reach the server's 8 slots together. Results in results/<scenario>/ (results_smoke/ for --smoke).
 The tuners are GWO.py, BO.py and LLM.py, each with its *_config.py, as paper 1's optimizers.
 
+--steps-at-once N runs N of the suites and ablations side by side, for a machine with a large GPU and many cores.
 Resumable: a finished (seed, drive) is skipped, so after an interruption run
 the same command again. Crashes are run again automatically: a drive whose process dies is retried once on its
 own (qrlib run_parallel), and at the end a verification pass checks every (seed, drive) of every step and runs
@@ -56,6 +57,7 @@ import platform
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -183,8 +185,8 @@ class Tee:
         self.f.flush()
 
 
-def run_step(args, log):
-    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"}
+def run_step(args, log, **extra):
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", **extra}
     p = subprocess.Popen([sys.executable, *args], cwd=ROOT, env=env, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     for line in p.stdout:
@@ -222,6 +224,9 @@ def main(llm=False):
     ap.add_argument("--force", action="store_true", help="run finished steps again")
     ap.add_argument("--no-seed-batch", action="store_true",
                     help="no lockstep over the draws and no drives side by side (slower; the same results to rounding)")
+    ap.add_argument("--steps-at-once", type=int, default=int(os.environ.get("QRLIB_STEPS") or 1),
+                    help="run this many of the steps side by side (the suites write to separate folders). Each needs "
+                         "one free core per drive, or the online update's measured search time grows")
     a = ap.parse_args()
 
     plan = steps(a.smoke, llm)
@@ -275,6 +280,30 @@ def main(llm=False):
     try:
         log(f"\n######## main.py {' '.join(sys.argv[1:])}  {session['started']}\n")
         report_ok = True
+        todo = [s for s in plan if s[1][1] == "qrlib" and not s[2]]
+        if a.steps_at_once > 1 and len(todo) > 1 and not a.force:   # side by side; the loop below finds them done
+            n = min(a.steps_at_once, len(todo))
+            if llm and not a.smoke:
+                sys.path.insert(0, str(ROOT))
+                import LLM
+                server = start_server(LLM, root / "llama_server.log")
+            cpus = {"QRLIB_CPUS": str(max(1, int(os.environ.get("QRLIB_CPUS") or os.cpu_count() or 1) // n))}
+            log(f"\n=== {len(todo)} steps, {n} side by side\n")
+
+            def side(step):
+                name, args, s0 = step[0], [*step[1], *(["--no-seed-batch"] if a.no_seed_batch else [])], time.time()
+                code = run_step(args, lambda line: log(f"[{name.split(': seeds')[0]}] {line}"), **cpus)
+                status = "ok" if code == 0 else f"failed (exit {code})"
+                log(f"=== {name}: {status} in {(time.time() - s0) / 60:.1f} min\n")
+                session["steps"].append({"step": name, "status": status, "minutes": round((time.time() - s0) / 60, 1)})
+
+            with ThreadPoolExecutor(n) as pool:
+                list(pool.map(side, todo))
+            if server is not None:
+                server.terminate()
+                server.wait(timeout=30)
+                server = None
+            plan = steps(a.smoke, llm)
         for name, args, finished, _ in plan:
             if finished and not a.force:
                 log(f"\n=== {name}: done already\n")
